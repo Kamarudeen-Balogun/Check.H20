@@ -145,7 +145,9 @@ def register():
         password = request.form.get("password", "")
         email = request.form.get("email", "").strip() or None
         
-        if User.query.filter((db.func.lower(User.username) == username.lower())).first():
+        if User.query.count() >= 10:
+            error = "Oops, WaterCheck is at capacity and not taking new users right now."
+        elif User.query.filter((db.func.lower(User.username) == username.lower())).first():
             error = "Username is already taken."
         elif email and User.query.filter((db.func.lower(User.email) == email.lower())).first():
             error = "Email is already registered."
@@ -166,6 +168,10 @@ def register():
 
     return render_template("register.html", error=error)
 
+
+@app.route("/api/check-capacity")
+def check_capacity():
+    return jsonify({"at_capacity": User.query.count() >= 10})
 
 @app.route("/logout")
 def logout():
@@ -481,6 +487,18 @@ def profile_wipe_history():
     Record.query.filter_by(username=username).delete()
     db.session.commit()
     
+    return jsonify({"success": True})
+
+@app.route("/api/profile/delete-account", methods=["POST"])
+@login_required
+def profile_delete_account():
+    username = session["username"]
+    Record.query.filter_by(username=username).delete()
+    user = User.query.filter_by(username=username).first()
+    if user:
+        db.session.delete(user)
+    db.session.commit()
+    session.clear()
     return jsonify({"success": True})
 
 # ─────────────────────────────────────────────

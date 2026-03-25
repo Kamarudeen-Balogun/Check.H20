@@ -99,6 +99,12 @@
       <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px; line-height:1.5;">Notice: Wiping your history will permanently delete all your water quality test records and analytic data. This action cannot be undone.</p>
       <button class="btn btn-danger" onclick="wipeHistory()" style="width:100%">&#9888; Permanently Wipe History</button>
       <div id="wipe-msg" class="msg"></div>
+      
+      <hr style="border:none; border-top:1px solid rgba(239, 68, 68, 0.2); margin: 24px 0;" />
+      
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px; line-height:1.5;">Notice: Deleting your account will permanently erase your profile and all history, freeing up a slot for a new user.</p>
+      <button class="btn btn-danger" onclick="deleteAccount()" style="width:100%">&#9888; Delete Account</button>
+      <div id="delete-msg" class="msg"></div>
     </div>
   </div>
 </main>
@@ -177,6 +183,31 @@
         
         // redirect to blank records or home
         setTimeout(() => window.location.href = '/records', 800);
+      }
+    } catch {
+      msgEl.className = 'msg msg-fail';
+      msgEl.textContent = 'Server connection error.';
+    }
+  }
+
+  async function deleteAccount() {
+    const confirmed = await openConfirmModal("Are you absolutely sure you want to permanently delete your entire account? This will erase everything and free up your user slot.");
+    if (!confirmed) return;
+    
+    const msgEl = document.getElementById('delete-msg');
+    msgEl.className = 'msg';
+    msgEl.innerHTML = '<span style="color:var(--muted)">Deleting account...</span>';
+    
+    try {
+      const res = await fetch('/api/profile/delete-account', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        msgEl.className = 'msg msg-fail';
+        msgEl.textContent = data.error || 'Failed to delete account.';
+      } else {
+        msgEl.className = 'msg msg-ok';
+        msgEl.textContent = 'Account deleted successfully. Goodbye!';
+        setTimeout(() => window.location.href = '/register', 1200);
       }
     } catch {
       msgEl.className = 'msg msg-fail';

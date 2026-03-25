@@ -189,6 +189,15 @@
 </head>
 
 <body>
+  <div id="capacity-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:24px; max-width:350px; width:90%; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); text-align:center;">
+      <div style="font-size:3rem; margin-bottom:12px;">&#128683;</div>
+      <h3 style="margin-bottom:12px; color:var(--text);">Registration Closed</h3>
+      <p style="color:var(--muted); font-size:0.95rem; margin-bottom:24px; line-height:1.5;">Oops, WaterCheck is currently at its maximum capacity of 10 users and is not taking new accounts right now. Please check back later!</p>
+      <button type="button" onclick="document.getElementById('capacity-modal').style.display='none'" class="btn-login" style="margin:0; width:100%;">Okay</button>
+    </div>
+  </div>
+
   <div class="login-wrapper">
     <div class="brand">
       <img src="{{ url_for('static', filename='logo.png') }}" alt="logo" />
@@ -242,6 +251,28 @@
     function togglePass() {
       const inp = document.getElementById('password');
       inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    const form = document.querySelector('form');
+    if (form) {
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        try {
+          const btn = this.querySelector('button[type="submit"]');
+          const originalText = btn.innerHTML;
+          btn.innerHTML = 'Checking...';
+          const res = await fetch('/api/check-capacity');
+          const data = await res.json();
+          if (data.at_capacity) {
+            btn.innerHTML = originalText;
+            document.getElementById('capacity-modal').style.display = 'flex';
+          } else {
+            this.submit();
+          }
+        } catch {
+          this.submit();
+        }
+      });
     }
   </script>
 </body>
