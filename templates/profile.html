@@ -64,6 +64,18 @@
   <a href="/" class="btn" style="color:var(--muted); background:rgba(255,255,255,0.1)">Back to App</a>
 </header>
 
+<!-- Custom Modal Overlay -->
+<div id="custom-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:24px; max-width:400px; width:90%; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+    <h3 style="margin-bottom:12px; color:var(--fail);">Confirm Action</h3>
+    <p id="custom-modal-msg" style="color:var(--text); font-size:0.95rem; margin-bottom:24px;"></p>
+    <div style="display:flex; justify-content:flex-end; gap:12px;">
+      <button onclick="closeModal(false)" class="btn" style="width:auto; padding:6px 12px; font-size:0.85rem; background:rgba(255,255,255,0.08);">Cancel</button>
+      <button onclick="closeModal(true)" class="btn btn-danger" style="width:auto; padding:6px 12px; margin-top:0; font-size:0.85rem;">Delete Forever</button>
+    </div>
+  </div>
+</div>
+
 <main>
   <div class="card">
     <div class="card-header">Change Password</div>
@@ -128,8 +140,26 @@
     }
   }
 
+  let modalResolver = null;
+  function openConfirmModal(msg) {
+    document.getElementById('custom-modal-msg').innerText = msg;
+    document.getElementById('custom-modal-overlay').style.display = 'flex';
+    return new Promise(resolve => {
+      modalResolver = resolve;
+    });
+  }
+
+  function closeModal(confirmed) {
+    document.getElementById('custom-modal-overlay').style.display = 'none';
+    if (modalResolver) {
+      modalResolver(confirmed);
+      modalResolver = null;
+    }
+  }
+
   async function wipeHistory() {
-    if (!confirm("Are you absolutely sure you want to delete all testing history?")) return;
+    const confirmed = await openConfirmModal("Are you absolutely sure you want to permanently delete all testing history? This action cannot be undone.");
+    if (!confirmed) return;
     
     const msgEl = document.getElementById('wipe-msg');
     msgEl.className = 'msg';

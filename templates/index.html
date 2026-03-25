@@ -47,7 +47,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 10px;
       position: sticky;
       top: 0;
@@ -86,7 +85,13 @@
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 740px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 740px) {
+      main { grid-template-columns: 1fr; }
+      header { flex-wrap: nowrap; padding: 12px 16px; }
+      header .title-text span { display: none; }
+      header .subtitle { display: none; }
+      .header-username { display: none !important; }
+    }
 
     /* â”€â”€ Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .card {
