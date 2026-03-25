@@ -66,10 +66,39 @@ def get_db_version():
     """Return a human-readable DB string for display in reports."""
     return "Live SQL Database"
 
+COMMON_TOP_20 = [
+    "pH Level",
+    "Temperature",
+    "Turbidity",
+    "Colour",
+    "Conductivity",
+    "Total Dissolved Solids (TDS)",
+    "Dissolved Oxygen (DO)",
+    "Total Hardness (CaCO3)",
+    "Residual Chlorine (Free)",
+    "Total Coliforms",
+    "E. Coli",
+    "Nitrate (NO3)",
+    "Nitrite (NO2)",
+    "Iron (Fe)",
+    "Lead (Pb)",
+    "Arsenic (As)",
+    "Copper (Cu)",
+    "Fluoride (F)",
+    "Zinc (Zn)",
+    "Sulfate (SO4)"
+]
 
 def get_parameter_names():
     """Return a sorted list of parameter names for UI dropdowns."""
-    return sorted([item["name"] for item in load_data()])
+    names = [item["name"] for item in load_data()]
+    
+    def sort_key(name):
+        if name in COMMON_TOP_20:
+            return (0, COMMON_TOP_20.index(name))
+        return (1, name.lower())
+        
+    return sorted(names, key=sort_key)
 
 
 def sanitize(text):
