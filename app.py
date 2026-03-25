@@ -18,18 +18,25 @@ from logic import (analyze_batch, generate_comprehensive_pdf_bytes,
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "wq-suite-secret-key-2025-change-in-prod")
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///watercheck.db')
+
+# Fix for Render's postgres:// URLs (SQLAlchemy requires postgresql://)
+database_url = os.environ.get('DATABASE_URL', 'sqlite:///watercheck.db')
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 from models import db, User, Parameter, Standard, Record
 db.init_app(app)
 
+# Create all database tables automatically on first run
+with app.app_context():
+    db.create_all()
+
 # ─────────────────────────────────────────────
 # USER STORE
 # ─────────────────────────────────────────────
-
-# Note: The JSON files are kept for backup but no longer used in app runtime logic
-from models import db, User, Parameter, Standard, Record
 
 # Helper for passwords temporarily handling old hashes if necessary,
 # but we are upgrading them or invalidating them.
