@@ -13,31 +13,35 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #F0F4F8;
-      --surface:   #FFFFFF;
-      --border:    #DDE3EC;
-      --primary:   #1A6FB5;
-      --primary-d: #145A97;
-      --pass:      #16A34A;
-      --fail:      #DC2626;
-      --warn:      #D97706;
-      --info:      #2563EB;
-      --text:      #1E293B;
-      --muted:     #64748B;
-      --radius:    10px;
-      --shadow:    0 2px 10px rgba(0,0,0,0.08);
+      --bg: #0F2942;
+      --bg-grad: linear-gradient(135deg, #0a1f35 0%, #0F2942 50%, #0a2d4d 100%);
+      --input-bg: rgba(0, 0, 0, 0.2);
+      --surface: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --primary: #3B9EFF;
+      --primary-d: #1A6FB5;
+      --pass: #10B981;
+      --fail: #EF4444;
+      --warn: #F59E0B;
+      --info: #3B82F6;
+      --text: #F0F9FF;
+      --muted: #94A3B8;
+      --radius: 12px;
+      --shadow: 0 12px 32px rgba(0,0,0,0.3);
     }
+
 
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      background: var(--bg-grad) !important;
     }
 
-    /* ── Header ───────────────────────────────────────────────── */
+    /* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     header {
-      background: #0F2942;
+      background: rgba(15, 41, 66, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
       color: #fff;
       padding: 16px 28px;
       display: flex;
@@ -72,7 +76,7 @@
       border-radius: 99px;
     }
 
-    /* ── Layout ───────────────────────────────────────────────── */
+    /* â”€â”€ Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     main {
       max-width: 980px;
       margin: 26px auto;
@@ -84,16 +88,18 @@
     }
     @media (max-width: 740px) { main { grid-template-columns: 1fr; } }
 
-    /* ── Cards ────────────────────────────────────────────────── */
+    /* â”€â”€ Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.04);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       overflow: hidden;
     }
     .card-header {
-      background: #F8FAFC;
+      background: rgba(255,255,255,0.02);
       border-bottom: 1px solid var(--border);
       padding: 11px 16px;
       font-size: 0.78rem;
@@ -107,7 +113,7 @@
     }
     .card-body { padding: 16px; }
 
-    /* ── Form ─────────────────────────────────────────────────── */
+    /* â”€â”€ Form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .form-group { margin-bottom: 12px; }
     label {
       display: block;
@@ -129,9 +135,10 @@
       border-radius: 7px;
       font-size: 0.9rem;
       color: var(--text);
-      background: #fff;
+      background: var(--input-bg);
       transition: border-color 0.15s, box-shadow 0.15s;
     }
+    select option { background-color: var(--surface); color: var(--text); }
     select:focus, input:focus {
       outline: none;
       border-color: var(--primary);
@@ -147,7 +154,7 @@
       white-space: nowrap;
     }
 
-    /* ── Batch List ───────────────────────────────────────────── */
+    /* â”€â”€ Batch List â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     #batch-list {
       display: flex;
       flex-direction: column;
@@ -172,7 +179,7 @@
       align-items: center;
       gap: 8px;
       padding: 9px 12px;
-      background: #F8FAFC;
+      background: rgba(0,0,0,0.15);
       cursor: default;
     }
     .batch-view .bv-name {
@@ -206,7 +213,7 @@
       transition: color 0.15s, background 0.15s;
       line-height: 1;
     }
-    .btn-icon:hover { background: #F1F5F9; }
+    .btn-icon:hover { background: rgba(255,255,255,0.1); }
     .btn-icon.edit:hover  { color: var(--primary); }
     .btn-icon.del:hover   { color: var(--fail); }
 
@@ -216,7 +223,7 @@
       align-items: center;
       gap: 6px;
       padding: 8px 10px;
-      background: #EFF6FF;
+      background: rgba(0,0,0,0.25);
     }
     .batch-item.is-editing .batch-view { display: none; }
     .batch-item.is-editing .batch-edit { display: flex; }
@@ -237,7 +244,7 @@
     }
     .btn-save {
       background: var(--primary);
-      color: #fff;
+      color: var(--text);
       border: none;
       border-radius: 5px;
       padding: 5px 10px;
@@ -248,7 +255,7 @@
     }
     .btn-save:hover { background: var(--primary-d); }
     .btn-cancel {
-      background: #E2E8F0;
+      background: rgba(255,255,255,0.1);
       color: var(--text);
       border: none;
       border-radius: 5px;
@@ -266,7 +273,21 @@
       line-height: 1.6;
     }
 
-    /* ── Buttons ──────────────────────────────────────────────── */
+    /* ── Metadata Tags ───────────────────────── */
+    .metadata-toggle {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; font-weight: 600; color: var(--primary);
+      cursor: pointer; margin-bottom: 12px; user-select: none;
+      transition: opacity 0.2s;
+    }
+    .metadata-toggle:hover { opacity: 0.8; }
+    .metadata-form {
+      background: rgba(0,0,0,0.15); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; margin-bottom: 16px;
+    }
+    .metadata-form input[type="text"] { margin-bottom: 8px; }
+
+    /* ── Buttons ─────────────────────────────── */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -285,15 +306,15 @@
 
     .btn-primary   { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled)   { background: var(--primary-d); }
-    .btn-add       { background: #EFF6FF; color: var(--primary); border: 1px solid #BFDBFE; margin-bottom: 12px; }
-    .btn-add:hover:not(:disabled)       { background: #DBEAFE; }
+    .btn-add       { background: rgba(59, 158, 255, 0.15); color: var(--primary); border: 1px solid rgba(59, 158, 255, 0.3); margin-bottom: 12px; }
+    .btn-add:hover:not(:disabled)       { background: rgba(59, 158, 255, 0.25); }
     .btn-pdf       { background: #064E3B; color: #fff; margin-top: 8px; display: none; }
     .btn-pdf:hover:not(:disabled)       { background: #065F46; }
     .btn-pdf.visible { display: inline-flex; }
-    .btn-danger    { background: #FEF2F2; color: #991B1B; margin-top: 8px; }
-    .btn-danger:hover:not(:disabled)    { background: #FEE2E2; }
+    .btn-danger    { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); margin-top: 8px; }
+    .btn-danger:hover:not(:disabled)    { background: rgba(239, 68, 68, 0.25); }
 
-    /* ── Banners ──────────────────────────────────────────────── */
+    /* â”€â”€ Banners â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .banner {
       border-radius: 7px;
       padding: 10px 14px;
@@ -305,7 +326,7 @@
     .banner-warning { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
     .banner ul { padding-left: 16px; margin-top: 4px; }
 
-    /* ── Results ──────────────────────────────────────────────── */
+    /* â”€â”€ Results â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     #results-area { display: flex; flex-direction: column; gap: 12px; }
 
     .placeholder {
@@ -325,7 +346,7 @@
       padding: 14px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: rgba(255,255,255,0.03);
     }
     .summary-chip .num { font-size: 1.75rem; font-weight: 800; line-height: 1; }
     .summary-chip .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -349,7 +370,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .result-header:hover { background: #FAFAFA; }
+    .result-header:hover { background: rgba(255,255,255,0.04); }
     .result-param { font-weight: 700; font-size: 0.93rem; flex: 1; }
     .result-value { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
 
@@ -361,8 +382,8 @@
       text-transform: uppercase;
       white-space: nowrap;
     }
-    .badge-pass { background: #DCFCE7; color: #166534; }
-    .badge-fail { background: #FEE2E2; color: #991B1B; }
+    .badge-pass { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-fail { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); }
 
     .chevron { color: #CBD5E1; font-size: 0.72rem; flex-shrink: 0; transition: transform 0.2s; }
     .chevron.open { transform: rotate(180deg); }
@@ -375,7 +396,7 @@
       gap: 10px;
       align-items: flex-start;
       padding: 11px 16px;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
       font-size: 0.83rem;
     }
     .std-row:last-child { border-bottom: none; }
@@ -390,36 +411,142 @@
 
     .std-alert {
       margin-top: 6px;
-      background: #FEF2F2;
+      background: rgba(239, 68, 68, 0.1);
       border-left: 3px solid var(--fail);
       border-radius: 0 6px 6px 0;
       padding: 8px 10px;
-      color: #7F1D1D;
+      color: #FCA5A5;
       line-height: 1.5;
     }
     .std-alert strong { display: block; margin-bottom: 2px; font-size: 0.82rem; }
     .std-solution {
       margin-top: 4px;
-      background: #ECFDF5;
+      background: rgba(16, 185, 129, 0.1);
       border-left: 3px solid var(--pass);
       border-radius: 0 6px 6px 0;
       padding: 6px 10px;
-      color: #065F46;
+      color: #6EE7B7;
       font-size: 0.81rem;
     }
 
-    /* ── Spinner ──────────────────────────────────────────────── */
+    /* â”€â”€ Spinner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .spinner {
       display: inline-block;
       width: 14px; height: 14px;
       border: 2px solid rgba(255,255,255,0.4);
-      border-top-color: #fff;
+      border-top-color: var(--text);
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* â”€â”€ Header user controls â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .header-user { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-username { font-size: 0.78rem; color: #94A3B8; }
+    .btn-hdr {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 13px; border-radius: 7px; font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; border: none;
+      text-decoration: none; transition: background 0.15s;
+    }
+    .btn-hdr-records { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-hdr-records:hover { background: rgba(255,255,255,0.15); }
+    .btn-hdr-logout { background: rgba(220,38,38,0.18);  color: #FCA5A5; }
+    .btn-hdr-logout:hover { background: rgba(220,38,38,0.32); }
+    
+    /* ── Mobile Sidebar ──────────────────────────── */
+    .mobile-menu-btn {
+      display: none; background: none; border: none; cursor: pointer; color: var(--text);
+      padding: 6px; border-radius: 6px; margin-left: auto;
+    }
+    .mobile-menu-btn:hover { background: rgba(255,255,255,0.1); }
+    
+    .side-drawer {
+      position: fixed; top: 0; right: -280px; width: 280px; height: 100vh;
+      background: rgba(15, 41, 66, 0.95); backdrop-filter: blur(16px);
+      z-index: 999; border-left: 1px solid rgba(255,255,255,0.1);
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex; flex-direction: column; padding: 24px;
+    }
+    .side-drawer.open { right: 0; }
+    
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 998;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    
+    .drawer-close {
+      align-self: flex-end; background: none; border: none; color: var(--text);
+      font-size: 1.8rem; cursor: pointer; line-height: 1; padding: 4px;
+    }
+    
+    .drawer-profile { text-align: center; margin: 32px 0 24px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+    .drawer-nav { display: flex; flex-direction: column; gap: 16px; }
+    .drawer-nav .btn-hdr { width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem; }
+    
+    @media (max-width: 600px) {
+      .header-user .btn-hdr { display: none; }
+      .mobile-menu-btn { display: block; }
+    }
+
+    /* â”€â”€ Custom Searchable Dropdown â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .custom-select-wrapper { position: relative; }
+
+    .custom-select-trigger {
+      width: 100%; padding: 9px 34px 9px 11px;
+      border: 1px solid var(--border); border-radius: 7px;
+      font-size: 0.9rem; color: var(--text); background: var(--input-bg);
+      cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      white-space: nowrap; overflow: hidden;
+    }
+    .custom-select-trigger .cst-text { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .custom-select-trigger .cst-arrow {
+      font-size: 0.65rem; color: var(--muted);
+      flex-shrink: 0; margin-left: 6px; transition: transform 0.2s;
+    }
+    .custom-select-trigger.open {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,111,181,0.12);
+    }
+    .custom-select-trigger.open .cst-arrow { transform: rotate(180deg); }
+
+    .custom-select-dropdown {
+      display: none; position: absolute;
+      top: calc(100% + 4px); left: 0; right: 0;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 150; overflow: hidden;
+    }
+    .custom-select-dropdown.open { display: block; }
+
+    .csd-search-wrap {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2);
+    }
+    .csd-search {
+      width: 100%; padding: 7px 10px;
+      border: 1px solid var(--border); border-radius: 6px;
+      font-size: 0.86rem; color: var(--text); background: rgba(0,0,0,0.2);
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .csd-search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,111,181,0.10);
+    }
+    .csd-options { max-height: 220px; overflow-y: auto; }
+    .csd-option {
+      padding: 9px 13px; font-size: 0.88rem; cursor: pointer;
+      transition: background 0.1s; color: var(--text);
+    }
+    .csd-option:hover, .csd-option.active { background: rgba(255,255,255,0.08); color: var(--primary); }
+    .csd-option.selected { font-weight: 700; }
+    .csd-no-results { padding: 12px 13px; font-size: 0.83rem; color: var(--muted); text-align: center; }
   </style>
+
 </head>
+
 <body>
 
 <header>
@@ -428,27 +555,75 @@
       <img class="logo-image" src="{{ url_for('static', filename='logo.png') }}" alt="Water Quality logo" />
       <span class="title-text">Water Quality <span>Compliance Suite</span></span>
     </h1>
-    <div class="subtitle">According to WHO and NIS Guidelines</div>
+    <div class="subtitle">According to WHO and NAFDAC Guidelines</div>
   </div>
-  <span id="db-version">Loading standards…</span>
+  <div class="header-user">
+    <span class="header-username" style="display:inline-block; font-weight:600; color:#fff; border-right:1px solid rgba(255,255,255,0.2); padding-right:12px; margin-right:4px;">&#128075; Welcome, {{ username }}</span>
+    <button class="mobile-menu-btn" onclick="openDrawer()" title="Menu" style="color: #fff;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a href="/records" class="btn-hdr btn-hdr-records" style="margin-right: 8px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Records
+    </a>
+    <a href="/profile" class="btn-hdr" style="margin-right: 8px; color:#fff;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Profile
+    </a>
+    <a href="/logout" class="btn-hdr btn-hdr-logout">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Logout
+    </a>
+  </div>
 </header>
+
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+  <div class="drawer-profile">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" style="margin-bottom:12px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <div style="font-weight:700; font-size:1.1rem; color:#fff;">Welcome</div>
+    <div style="color:#CFE8FF; font-size:0.85rem;">{{ username }}</div>
+  </div>
+  <div class="drawer-nav">
+    <a href="/records" class="btn-hdr btn-hdr-records">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> My Records
+    </a>
+    <a href="/profile" class="btn-hdr btn-hdr-records">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> My Profile
+    </a>
+    <a href="/logout" class="btn-hdr btn-hdr-logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Logout
+    </a>
+  </div>
+</div>
 
 <main>
 
-  <!-- ── LEFT: Input Panel ──────────────────────────────────── -->
+  <!-- â”€â”€ LEFT: Input Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
   <div>
     <div class="card">
-      <div class="card-header">📋 Add Test Result</div>
+      <div class="card-header">&#128203; Add Test Result</div>
       <div class="card-body">
 
         <div class="form-group">
           <div class="label-row">
-            <label for="param-select" style="margin:0">Parameter</label>
-            <span class="unit-badge" id="unit-display">—</span>
+            <label for="param-trigger" style="margin:0">Parameter</label>
+            <span class="unit-badge" id="unit-display">&#x2014;</span>
           </div>
-          <select id="param-select">
-            <option value="">— Select a parameter —</option>
-          </select>
+          <!-- Custom searchable dropdown -->
+          <div class="custom-select-wrapper" id="custom-select-wrapper">
+            <div class="custom-select-trigger" id="param-trigger" tabindex="0"
+                 role="combobox" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cst-text" id="param-trigger-text">&#x2014; Select a parameter &#x2014;</span>
+              <span class="cst-arrow">&#9660;</span>
+            </div>
+            <div class="custom-select-dropdown" id="param-dropdown" role="listbox">
+              <div class="csd-search-wrap">
+                <input type="text" class="csd-search" id="param-search"
+                       placeholder="&#128269; Search parameters&#8230;"
+                       autocomplete="off" />
+              </div>
+              <div class="csd-options" id="csd-options"></div>
+            </div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -456,7 +631,7 @@
           <input type="number" id="value-input" step="any" placeholder="Enter numeric value" />
         </div>
 
-        <button class="btn btn-add" id="btn-add">＋ Add to Batch</button>
+        <button class="btn btn-add" id="btn-add">&#43; Add to Batch</button>
 
         <div class="card-header" style="margin: 0 -16px 10px; padding-left: 16px; border-top: 1px solid var(--border);">
           Batch Queue
@@ -469,29 +644,43 @@
 
         <div id="input-errors"></div>
 
+        <div class="metadata-toggle" onclick="toggleMetadata()">
+          <span id="md-icon">&#43;</span> Add Tags (Optional)
+        </div>
+        <div class="metadata-form" id="metadata-form" style="display: none;">
+          <div class="form-group">
+            <label for="meta-source">Water Source / Location</label>
+            <input type="text" id="meta-source" placeholder="e.g. Kitchen Tap, Borehole 1" autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label for="meta-project">Specific Project Name</label>
+            <input type="text" id="meta-project" placeholder="e.g. Phase 2 Testing" autocomplete="off" />
+          </div>
+        </div>
+
         <button class="btn btn-primary" id="btn-analyze" disabled>
-          🔍 Run Analysis
+          &#128269; Run Analysis
         </button>
 
         <!-- Hidden until analysis has been run at least once -->
         <button class="btn btn-pdf" id="btn-report" disabled>
-          📄 Download PDF Report
+          &#128196; Download PDF Report
         </button>
 
         <button class="btn btn-danger" id="btn-clear">
-          🗑 Clear All
+          &#128465; Clear All
         </button>
 
       </div>
     </div>
   </div>
 
-  <!-- ── RIGHT: Results Panel ──────────────────────────────── -->
+  <!-- â”€â”€ RIGHT: Results Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
   <div id="results-area">
     <div class="card">
       <div class="card-body">
         <div class="placeholder">
-          <div class="icon">🧪</div>
+          <div class="icon">&#129514;</div>
           Add test results on the left, then click<br/>
           <strong>Run Analysis</strong> to see compliance results.
         </div>
@@ -502,21 +691,45 @@
 </main>
 
 <script>
-  // ── State ────────────────────────────────────────────────────
-  let parameters    = [];   // [{name, unit}]
-  let batch         = [];   // [{name, value, unit}]
-  let analysisRan   = false;
-  let lastResults   = [];   // Store last analysis results
-  let lastWarnings  = [];   // Store last warnings
+  // Mobile Drawer Toggle
+  function openDrawer() {
+    document.getElementById('side-drawer').classList.add('open');
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
 
-  // ── Local Storage Keys ───────────────────────────────────────
+  function closeDrawer() {
+    document.getElementById('side-drawer').classList.remove('open');
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function toggleMetadata() {
+    const f = document.getElementById('metadata-form');
+    const i = document.getElementById('md-icon');
+    if (f.style.display === 'none') {
+      f.style.display = 'block'; i.innerHTML = '&#8722;';
+    } else {
+      f.style.display = 'none'; i.innerHTML = '&#43;';
+    }
+  }
+
+  // ── State ──────────────────────────────────────────────────────────────
+  let parameters       = [];   // [{name, unit}]
+  let batch            = [];   // [{name, value, unit}]
+  let analysisRan      = false;
+  let lastResults      = [];
+  let lastWarnings     = [];
+  let selectedParamName = '';  // replaces paramSelect.value
+  let activeOptionIdx  = -1;
+
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Local Storage Keys \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   const STORAGE_BATCH    = 'wq_batch';
   const STORAGE_RESULTS  = 'wq_results';
   const STORAGE_WARNINGS = 'wq_warnings';
   const STORAGE_RAN      = 'wq_analysisRan';
 
-  // ── DOM refs ─────────────────────────────────────────────────
-  const paramSelect  = document.getElementById('param-select');
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC DOM refs \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   const valueInput   = document.getElementById('value-input');
   const unitDisplay  = document.getElementById('unit-display');
   const batchList    = document.getElementById('batch-list');
@@ -529,7 +742,117 @@
   const resultsArea  = document.getElementById('results-area');
   const dbVersion    = document.getElementById('db-version');
 
-  // ── Load parameters on boot ───────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Custom Dropdown DOM refs \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
+  const paramTrigger  = document.getElementById('param-trigger');
+  const paramDropdown = document.getElementById('param-dropdown');
+  const paramSearch   = document.getElementById('param-search');
+  const csdOptions    = document.getElementById('csd-options');
+  const triggerText   = document.getElementById('param-trigger-text');
+
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Custom Dropdown Logic \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
+  function openDropdown() {
+    paramTrigger.classList.add('open');
+    paramTrigger.setAttribute('aria-expanded', 'true');
+    paramDropdown.classList.add('open');
+    paramSearch.value = '';
+    renderOptions('');
+    setTimeout(() => paramSearch.focus(), 40);
+  }
+
+  function closeDropdown() {
+    paramTrigger.classList.remove('open');
+    paramTrigger.setAttribute('aria-expanded', 'false');
+    paramDropdown.classList.remove('open');
+    activeOptionIdx = -1;
+  }
+
+  function isDropdownOpen() {
+    return paramDropdown.classList.contains('open');
+  }
+
+  function renderOptions(query) {
+    const q = query.toLowerCase().trim();
+    const filtered = parameters.filter(p =>
+      !q || p.name.toLowerCase().includes(q)
+    );
+    activeOptionIdx = -1;
+    if (filtered.length === 0) {
+      csdOptions.innerHTML = '<div class="csd-no-results">No matching parameters</div>';
+      return;
+    }
+    csdOptions.innerHTML = filtered.map((p, i) => {
+      const sel = p.name === selectedParamName ? ' selected' : '';
+      return `<div class="csd-option${sel}" data-name="${escAttr(p.name)}" data-idx="${i}"
+               role="option" onclick="selectParam('${escAttr(p.name)}')">${esc(p.name)}</div>`;
+    }).join('');
+  }
+
+  function selectParam(name) {
+    selectedParamName = name;
+    triggerText.textContent = name || '\u2014 Select a parameter \u2014';
+    // Update unit badge
+    const p = parameters.find(p => p.name === name);
+    unitDisplay.textContent = p ? p.unit : '\u2014';
+    clearInputErrors();
+    closeDropdown();
+    valueInput.focus();
+  }
+
+  // Toggle dropdown on trigger click
+  paramTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isDropdownOpen() ? closeDropdown() : openDropdown();
+  });
+
+  // Keyboard support on trigger
+  paramTrigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); isDropdownOpen() ? closeDropdown() : openDropdown(); }
+    if (e.key === 'Escape') closeDropdown();
+  });
+
+  // Live search
+  paramSearch.addEventListener('input', () => {
+    renderOptions(paramSearch.value);
+  });
+
+  // Keyboard navigation inside search
+  paramSearch.addEventListener('keydown', (e) => {
+    const opts = csdOptions.querySelectorAll('.csd-option');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeOptionIdx = Math.min(activeOptionIdx + 1, opts.length - 1);
+      updateActiveOption(opts);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeOptionIdx = Math.max(activeOptionIdx - 1, 0);
+      updateActiveOption(opts);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeOptionIdx >= 0 && opts[activeOptionIdx]) {
+        selectParam(opts[activeOptionIdx].dataset.name);
+      } else if (opts.length === 1) {
+        selectParam(opts[0].dataset.name);
+      }
+    } else if (e.key === 'Escape') {
+      closeDropdown();
+    }
+  });
+
+  function updateActiveOption(opts) {
+    opts.forEach((o, i) => o.classList.toggle('active', i === activeOptionIdx));
+    if (activeOptionIdx >= 0 && opts[activeOptionIdx]) {
+      opts[activeOptionIdx].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  // Click outside to close
+  document.addEventListener('click', (e) => {
+    if (!document.getElementById('custom-select-wrapper').contains(e.target)) {
+      closeDropdown();
+    }
+  });
+
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Load parameters on boot \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   async function loadParameters() {
     try {
       const res  = await fetch('/api/parameters');
@@ -540,62 +863,43 @@
       } else {
         dbVersion.style.display = 'none';
       }
-      parameters.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.name;
-        opt.textContent = p.name;
-        paramSelect.appendChild(opt);
-      });
       // After parameters load, restore batch and results from localStorage
       restoreFromStorage();
     } catch {
-      dbVersion.textContent = 'Could not load standards — is Flask running?';
+      dbVersion.textContent = 'Could not load standards \u2014 is Flask running?';
     }
   }
 
-  // ── Local Storage Functions ───────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Local Storage Functions \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   function saveBatch() {
-    try {
-      localStorage.setItem(STORAGE_BATCH, JSON.stringify(batch));
-    } catch (e) {
-      console.error('Failed to save batch to localStorage:', e);
-    }
+    try { localStorage.setItem(STORAGE_BATCH, JSON.stringify(batch)); }
+    catch (e) { console.error('Failed to save batch to localStorage:', e); }
   }
 
   function saveResults() {
     try {
-      localStorage.setItem(STORAGE_RESULTS, JSON.stringify(lastResults));
+      localStorage.setItem(STORAGE_RESULTS,  JSON.stringify(lastResults));
       localStorage.setItem(STORAGE_WARNINGS, JSON.stringify(lastWarnings));
-      localStorage.setItem(STORAGE_RAN, JSON.stringify(analysisRan));
-    } catch (e) {
-      console.error('Failed to save results to localStorage:', e);
-    }
+      localStorage.setItem(STORAGE_RAN,      JSON.stringify(analysisRan));
+    } catch (e) { console.error('Failed to save results to localStorage:', e); }
   }
 
   function restoreFromStorage() {
     try {
-      // Restore batch
       const savedBatch = localStorage.getItem(STORAGE_BATCH);
-      if (savedBatch) {
-        batch = JSON.parse(savedBatch);
-        renderBatch();
-      }
+      if (savedBatch) { batch = JSON.parse(savedBatch); renderBatch(); }
 
-      // Restore results and analysis state
-      const savedResults = localStorage.getItem(STORAGE_RESULTS);
+      const savedResults  = localStorage.getItem(STORAGE_RESULTS);
       const savedWarnings = localStorage.getItem(STORAGE_WARNINGS);
-      const savedRan = localStorage.getItem(STORAGE_RAN);
-
+      const savedRan      = localStorage.getItem(STORAGE_RAN);
       if (savedResults && savedWarnings !== null) {
-        lastResults = JSON.parse(savedResults);
+        lastResults  = JSON.parse(savedResults);
         lastWarnings = JSON.parse(savedWarnings);
-        analysisRan = JSON.parse(savedRan);
+        analysisRan  = JSON.parse(savedRan);
         renderResults(lastResults, lastWarnings);
         if (analysisRan) showPdfButton();
       }
-    } catch (e) {
-      console.error('Failed to restore from localStorage:', e);
-    }
+    } catch (e) { console.error('Failed to restore from localStorage:', e); }
   }
 
   function clearStorage() {
@@ -604,31 +908,22 @@
       localStorage.removeItem(STORAGE_RESULTS);
       localStorage.removeItem(STORAGE_WARNINGS);
       localStorage.removeItem(STORAGE_RAN);
-    } catch (e) {
-      console.error('Failed to clear localStorage:', e);
-    }
+    } catch (e) { console.error('Failed to clear localStorage:', e); }
   }
 
-  // ── Unit badge update ─────────────────────────────────────────
-  paramSelect.addEventListener('change', () => {
-    const p = parameters.find(p => p.name === paramSelect.value);
-    unitDisplay.textContent = p ? p.unit : '—';
-    clearInputErrors();
-  });
-
-  // ── Add to batch ──────────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Add to batch \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   btnAdd.addEventListener('click', addToBatch);
   valueInput.addEventListener('keydown', e => { if (e.key === 'Enter') addToBatch(); });
 
   function addToBatch() {
     clearInputErrors();
-    const name = paramSelect.value;
+    const name = selectedParamName;
     const raw  = valueInput.value.trim();
 
     if (!name) { showInputError('Please select a parameter.'); return; }
     if (raw === '' || isNaN(parseFloat(raw))) { showInputError('Please enter a valid numeric value.'); return; }
     if (batch.some(b => b.name === name)) {
-      showInputError(`"${name}" is already in the batch. Use the ✏️ edit button to change its value.`);
+      showInputError(`"${name}" is already in the batch. Use the \u270F edit button to change its value.`);
       return;
     }
 
@@ -636,17 +931,17 @@
     batch.push({ name, value: parseFloat(raw), unit: param.unit });
 
     // Reset form
-    paramSelect.value       = '';
-    valueInput.value        = '';
-    unitDisplay.textContent = '—';
+    selectedParamName = '';
+    triggerText.textContent = '\u2014 Select a parameter \u2014';
+    valueInput.value = '';
+    unitDisplay.textContent = '\u2014';
 
     renderBatch();
     saveBatch();
-    // Adding a new item invalidates the last analysis — hide PDF button
     hidePdfButton();
   }
 
-  // ── Render batch list ─────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Render batch list \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   function renderBatch() {
     batchCount.textContent = `${batch.length} item${batch.length !== 1 ? 's' : ''}`;
     btnAnalyze.disabled    = batch.length === 0;
@@ -659,28 +954,22 @@
 
     batchList.innerHTML = batch.map((item, i) => `
       <div class="batch-item" id="batch-item-${i}">
-
-        <!-- View mode -->
         <div class="batch-view">
           <span class="bv-name" title="${item.name}">${item.name}</span>
           <span class="bv-val">${item.value}</span>
           <span class="bv-unit">${item.unit}</span>
-          <button class="btn-icon edit" title="Edit value" onclick="startEdit(${i})">✏️</button>
-          <button class="btn-icon del"  title="Remove"     onclick="removeItem(${i})">✕</button>
+          <button class="btn-icon edit" title="Edit value" onclick="startEdit(${i})">&#9998;</button>
+          <button class="btn-icon del"  title="Remove"     onclick="removeItem(${i})">&#x2715;</button>
         </div>
-
-        <!-- Edit mode (hidden by default) -->
         <div class="batch-edit">
           <span class="edit-name" title="${item.name}">${item.name}</span>
           <input type="number" step="any" id="edit-input-${i}" value="${item.value}" />
           <button class="btn-save"   onclick="saveEdit(${i})">Save</button>
-          <button class="btn-cancel" onclick="cancelEdit(${i})">✕</button>
+          <button class="btn-cancel" onclick="cancelEdit(${i})">&#x2715;</button>
         </div>
-
-      </div>
+        </div>
     `).join('');
 
-    // Allow Enter key to save edit
     batch.forEach((_, i) => {
       const inp = document.getElementById(`edit-input-${i}`);
       if (inp) inp.addEventListener('keydown', e => {
@@ -690,17 +979,14 @@
     });
   }
 
-  // ── Edit helpers ──────────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Edit helpers \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   function startEdit(i) {
-    // Close any other open edits first
     document.querySelectorAll('.batch-item.is-editing').forEach(el => {
-      const idx = parseInt(el.id.replace('batch-item-', ''));
-      cancelEdit(idx);
+      cancelEdit(parseInt(el.id.replace('batch-item-', '')));
     });
     const el = document.getElementById(`batch-item-${i}`);
     el.classList.add('is-editing');
     document.getElementById(`edit-input-${i}`).focus();
-    // Editing invalidates the last analysis result — hide PDF
     hidePdfButton();
   }
 
@@ -708,14 +994,10 @@
     const inp = document.getElementById(`edit-input-${i}`);
     const raw = inp.value.trim();
     if (raw === '' || isNaN(parseFloat(raw))) {
-      inp.style.borderColor = 'var(--fail)';
-      inp.focus();
-      return;
+      inp.style.borderColor = 'var(--fail)'; inp.focus(); return;
     }
     batch[i].value = parseFloat(raw);
-    renderBatch();
-    saveBatch();
-    hidePdfButton();
+    renderBatch(); saveBatch(); hidePdfButton();
   }
 
   function cancelEdit(i) {
@@ -725,53 +1007,45 @@
 
   function removeItem(i) {
     batch.splice(i, 1);
-    renderBatch();
-    saveBatch();
-    hidePdfButton();
+    renderBatch(); saveBatch(); hidePdfButton();
   }
 
-  // ── PDF button visibility ─────────────────────────────────────
-  function showPdfButton() {
-    btnReport.classList.add('visible');
-    btnReport.disabled = false;
-  }
-  function hidePdfButton() {
-    btnReport.classList.remove('visible');
-    btnReport.disabled = true;
-  }
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC PDF button visibility \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
+  function showPdfButton() { btnReport.classList.add('visible'); btnReport.disabled = false; }
+  function hidePdfButton()  { btnReport.classList.remove('visible'); btnReport.disabled = true; }
 
-  // ── Clear all ─────────────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Clear all \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   btnClear.addEventListener('click', () => {
-    batch = [];
-    analysisRan = false;
-    lastResults = [];
-    lastWarnings = [];
-    renderBatch();
-    clearInputErrors();
-    clearStorage();
+    batch = []; analysisRan = false; lastResults = []; lastWarnings = [];
+    selectedParamName = '';
+    triggerText.textContent = '\u2014 Select a parameter \u2014';
+    unitDisplay.textContent = '\u2014';
+    renderBatch(); clearInputErrors(); clearStorage();
     resultsArea.innerHTML = `
       <div class="card"><div class="card-body">
         <div class="placeholder">
-          <div class="icon">🧪</div>
+          <div class="icon">&#129514;</div>
           Add test results on the left, then click<br/><strong>Run Analysis</strong>.
         </div>
       </div></div>`;
   });
 
-  // ── Run Analysis ──────────────────────────────────────────────
+  // &#128269; Run Analysis \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   btnAnalyze.addEventListener('click', async () => {
     clearInputErrors();
     btnAnalyze.disabled  = true;
-    btnAnalyze.innerHTML = '<span class="spinner"></span> Analysing…';
-
+    btnAnalyze.innerHTML = '<span class="spinner"></span> Analysing&#8230;';
     try {
       const res  = await fetch('/api/analyze', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ batch: batch.map(b => ({ name: b.name, value: b.value })) }),
+        body:    JSON.stringify({ 
+          batch: batch.map(b => ({ name: b.name, value: b.value })),
+          source: document.getElementById('meta-source') ? document.getElementById('meta-source').value.trim() : '',
+          project: document.getElementById('meta-project') ? document.getElementById('meta-project').value.trim() : ''
+        }),
       });
       const data = await res.json();
-
       if (res.status === 422 && data.validation_errors) {
         showInputError(null, data.validation_errors);
       } else if (!res.ok) {
@@ -779,99 +1053,100 @@
       } else {
         renderResults(data.results, data.warnings);
         analysisRan = true;
-        showPdfButton();   // ← Only show PDF button after successful analysis
+        showPdfButton();
+
+        // Automatically save to records
+        try {
+          const recordsBatch = data.results.map(r => {
+            const primaryStd = r.standards[0] || {};
+            return {
+              name: r.parameter,
+              value: r.value,
+              unit: r.unit,
+              status: r.status === 'FAIL' ? 'FLAGGED' : r.status,
+              limitStr: primaryStd.limit || '',
+              authority: primaryStd.authority || 'NAFDAC'
+            };
+          });
+          fetch('/api/records', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              batch: recordsBatch,
+              source: document.getElementById('meta-source') ? document.getElementById('meta-source').value.trim() : '',
+              project: document.getElementById('meta-project') ? document.getElementById('meta-project').value.trim() : ''
+            })
+          });
+        } catch (e) {
+          console.error('Failed to save record history:', e);
+        }
       }
     } catch {
       showInputError('Could not reach the server. Is Flask running on port 5000?');
     } finally {
       btnAnalyze.disabled  = false;
-      btnAnalyze.innerHTML = '🔍 Run Analysis';
+      btnAnalyze.innerHTML = '&#128269; Run Analysis';
     }
   });
 
-  // ── Download PDF ──────────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Download PDF \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   btnReport.addEventListener('click', async () => {
     btnReport.disabled  = true;
-    btnReport.innerHTML = '<span class="spinner" style="border-top-color:#fff"></span> Generating PDF…';
-
+    btnReport.innerHTML = '<span class="spinner" style="border-top-color:#fff"></span> Generating PDF&#8230;';
     try {
       const res = await fetch('/api/report', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ batch: batch.map(b => ({ name: b.name, value: b.value })) }),
       });
-
       if (!res.ok) {
-        // Try to parse a JSON error from the server
         let msg = 'PDF generation failed on the server.';
         try { const d = await res.json(); msg = d.error || msg; } catch {}
-        showInputError(msg);
-        return;
+        showInputError(msg); return;
       }
-
-      // Trigger download
       const blob     = await res.blob();
       const url      = URL.createObjectURL(blob);
       const a        = document.createElement('a');
       const cd       = res.headers.get('Content-Disposition') || '';
       const filename = cd.match(/filename="?([^"]+)"?/)?.[1] || 'Water_Quality_Report.pdf';
-      a.href     = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
     } catch {
       showInputError('Could not reach the server. Is Flask running on port 5000?');
     } finally {
       btnReport.disabled  = false;
-      btnReport.innerHTML = '📄 Download PDF Report';
+      btnReport.innerHTML = '&#128196; Download PDF Report';
     }
   });
 
-  // ── Render analysis results ───────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Render analysis results \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   function renderResults(results, warnings) {
-    lastResults = results;
-    lastWarnings = warnings;
-    saveResults();
-
+    lastResults = results; lastWarnings = warnings; saveResults();
     const total  = results.length;
     const fails  = results.filter(r => r.status === 'FAIL').length;
     const passes = total - fails;
 
     let html = `
       <div id="summary-bar">
-        <div class="summary-chip">
-          <div class="num">${total}</div>
-          <div class="lbl">Parameters</div>
-        </div>
-        <div class="summary-chip chip-pass">
-          <div class="num">${passes}</div>
-          <div class="lbl">Passed</div>
-        </div>
-        <div class="summary-chip chip-fail">
-          <div class="num">${fails}</div>
-          <div class="lbl">Flagged</div>
-        </div>
+        <div class="summary-chip"><div class="num">${total}</div><div class="lbl">Parameters</div></div>
+        <div class="summary-chip chip-pass"><div class="num">${passes}</div><div class="lbl">Passed</div></div>
+        <div class="summary-chip chip-fail"><div class="num">${fails}</div><div class="lbl">Flagged</div></div>
       </div>`;
 
     if (warnings && warnings.length) {
       html += `<div class="banner banner-warning">
-        <strong>⚠ Notices</strong>
+        <strong>&#9888; Notices</strong>
         <ul>${warnings.map(w => `<li>${w}</li>`).join('')}</ul>
       </div>`;
     }
 
-    // Failed cards first
     const sorted = [...results].sort((a, b) => (a.status === 'FAIL' ? -1 : 1));
-
     sorted.forEach(res => {
       const cardClass = res.status === 'FAIL' ? 'has-fail' : 'all-pass';
       const badge     = res.status === 'FAIL'
-        ? '<span class="status-badge badge-fail">⚠ Flagged</span>'
-        : '<span class="status-badge badge-pass">✓ Passed</span>';
-
+        ? '<span class="status-badge badge-fail">&#x26A0; Flagged</span>'
+        : '<span class="status-badge badge-pass">&#x2713; Passed</span>';
       let details = '';
       res.standards.forEach(std => {
         const dotClass = std.status === 'FAIL' ? 'dot-fail' : std.status === 'INFO' ? 'dot-info' : 'dot-pass';
@@ -879,10 +1154,10 @@
         if (std.status === 'FAIL') {
           alert = `
             <div class="std-alert">
-              <strong>⚠ ${std.consequence}</strong>
+              <strong>&#x26A0; ${std.consequence}</strong>
               Violation: ${std.violation} &nbsp;(Limit: ${std.limit})
             </div>
-            <div class="std-solution">🔧 <strong>Solution:</strong> ${std.solution}</div>`;
+            <div class="std-solution">&#128295; <strong>Solution:</strong> ${std.solution}</div>`;
         }
         details += `
           <div class="std-row">
@@ -894,22 +1169,19 @@
             </div>
           </div>`;
       });
-
       html += `
         <div class="result-card ${cardClass}">
           <div class="result-header" onclick="toggleCard(this)">
             <span class="result-param">${res.parameter}</span>
             <span class="result-value">${res.value} ${res.unit}</span>
             ${badge}
-            <span class="chevron">▼</span>
+            <span class="chevron">&#9660;</span>
           </div>
           <div class="result-details">${details}</div>
         </div>`;
     });
 
     resultsArea.innerHTML = html;
-
-    // Auto-expand failed cards
     resultsArea.querySelectorAll('.result-card.has-fail').forEach(card => {
       card.querySelector('.result-details').classList.add('open');
       card.querySelector('.chevron').classList.add('open');
@@ -921,7 +1193,7 @@
     header.querySelector('.chevron').classList.toggle('open');
   }
 
-  // ── Error helpers ─────────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Error helpers \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   function showInputError(message, list) {
     if (list && list.length) {
       inputErrors.innerHTML = `
@@ -935,9 +1207,43 @@
   }
   function clearInputErrors() { inputErrors.innerHTML = ''; }
 
-  // ── Init ──────────────────────────────────────────────────────
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Utility \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g,
+      c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escAttr(s) { return esc(s); }
+
+  // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Init \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
   loadParameters();
 </script>
 
+
+<script>
+// \u2500\u2500 Secret Admin Access \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// Desktop : Ctrl + Shift + A  (or Win+Shift+A treated same by browsers)
+// Mobile  : tap the WaterCheck logo 5 times within 3 s
+(function () {
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+      e.preventDefault();
+      window.location.href = '/owner-login';
+    }
+  });
+
+  var logoEl = document.querySelector('.logo-image');
+  if (logoEl) {
+    var _taps = 0, _tapTimer = null;
+    logoEl.addEventListener('click', function () {
+      _taps++;
+      clearTimeout(_tapTimer);
+      if (_taps >= 5) { _taps = 0; window.location.href = '/owner-login'; }
+      else { _tapTimer = setTimeout(function () { _taps = 0; }, 3000); }
+    });
+    // Prevent long-press context menu on mobile interfering
+    logoEl.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+  }
+}());
+</script>
 </body>
 </html>

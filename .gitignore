@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -33,3 +33,9 @@ reports/
 .env
 .env.*.local
 
+# Databases (Prevent uploading local data to GitHub)
+*.db
+*.sqlite3
+database.json
+users.json
+records.json

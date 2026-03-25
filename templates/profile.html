@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile — Water Quality</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+  <meta name="theme-color" content="#0F2942" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0F2942;
+      --surface: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --primary: #3B9EFF;
+      --text: #F0F9FF;
+      --muted: #94A3B8;
+      --fail: #EF4444;
+      --radius: 12px;
+    }
+
+    body {
+      background-color: var(--bg); color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 20px;
+      line-height: 1.5;
+    }
+    header {
+      width: 100%; max-width: 600px; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 24px; padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; color: var(--text); display:flex; align-items:center; gap:10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff !important; }
+    .btn-primary:hover { background: #2b84df; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    main { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 1.05rem; }
+    .card-body { padding: 20px; }
+    
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); background: rgba(0,0,0,0.2); border-radius: 8px; color: #fff; font-size: 1rem; outline: none; transition: 0.2s; }
+    .form-group input:focus { border-color: var(--primary); }
+    
+    .msg { font-size: 0.85rem; margin-top: 10px; }
+    .msg-ok { color: #10B981; }
+    .msg-fail { color: var(--fail); }
+  </style>
+
+</head>
+
+<body>
+
+<header>
+  <h1>&#128100; My Profile</h1>
+  <a href="/" class="btn" style="color:var(--muted); background:rgba(255,255,255,0.1)">Back to App</a>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header">Change Password</div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="pw-old" />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="pw-new" />
+      </div>
+      <button class="btn btn-primary" onclick="changePassword()" style="width:100%">Update Password</button>
+      <div id="pw-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
+    <div class="card-header" style="color:#FCA5A5; border-bottom-color:rgba(239, 68, 68, 0.4);">Danger Zone</div>
+    <div class="card-body">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px; line-height:1.5;">Notice: Wiping your history will permanently delete all your water quality test records and analytic data. This action cannot be undone.</p>
+      <button class="btn btn-danger" onclick="wipeHistory()" style="width:100%">&#9888; Permanently Wipe History</button>
+      <div id="wipe-msg" class="msg"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  async function changePassword() {
+    const old_pw = document.getElementById('pw-old').value;
+    const new_pw = document.getElementById('pw-new').value;
+    const msgEl = document.getElementById('pw-msg');
+    
+    msgEl.className = 'msg';
+    msgEl.innerHTML = '<span style="color:var(--muted)">Updating...</span>';
+    
+    if (!old_pw || !new_pw) {
+      msgEl.className = 'msg msg-fail';
+      msgEl.textContent = 'Please fill out all fields.';
+      return;
+    }
+    
+    try {
+      const res = await fetch('/api/profile/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old_password: old_pw, new_password: new_pw })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msgEl.className = 'msg msg-fail';
+        msgEl.textContent = data.error || 'Failed to update password.';
+      } else {
+        msgEl.className = 'msg msg-ok';
+        msgEl.textContent = 'Password updated successfully.';
+        document.getElementById('pw-old').value = '';
+        document.getElementById('pw-new').value = '';
+      }
+    } catch {
+      msgEl.className = 'msg msg-fail';
+      msgEl.textContent = 'Server connection error.';
+    }
+  }
+
+  async function wipeHistory() {
+    if (!confirm("Are you absolutely sure you want to delete all testing history?")) return;
+    
+    const msgEl = document.getElementById('wipe-msg');
+    msgEl.className = 'msg';
+    msgEl.innerHTML = '<span style="color:var(--muted)">Wiping data...</span>';
+    
+    try {
+      const res = await fetch('/api/profile/wipe-history', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        msgEl.className = 'msg msg-fail';
+        msgEl.textContent = data.error || 'Failed to wipe history.';
+      } else {
+        msgEl.className = 'msg msg-ok';
+        msgEl.textContent = 'All records successfully wiped.';
+        
+        // redirect to blank records or home
+        setTimeout(() => window.location.href = '/records', 800);
+      }
+    } catch {
+      msgEl.className = 'msg msg-fail';
+      msgEl.textContent = 'Server connection error.';
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Water Quality Compliance Suite</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0F2942;
+      --bg-grad: linear-gradient(135deg, #0a1f35 0%, #0F2942 50%, #0a2d4d 100%);
+      --input-bg: rgba(0, 0, 0, 0.2);
+      --surface: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --primary: #3B9EFF;
+      --primary-d: #1A6FB5;
+      --pass: #10B981;
+      --fail: #EF4444;
+      --warn: #F59E0B;
+      --text: #F0F9FF;
+      --muted: #94A3B8;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; background: var(--bg-grad) !important; }
+
+    /* ── Header ── */
+    header {
+      background: #0F2942; color: var(--text);
+      padding: 14px 28px; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; display:flex; align-items:center; gap:8px; }
+    .header-badge {
+      background: #DC2626; color: var(--text); font-size: 0.67rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 99px; letter-spacing: 0.05em;
+    }
+    .header-actions { display:flex; gap:10px; align-items:center; }
+    .btn-header {
+      display:inline-flex; align-items:center; gap:5px;
+      padding: 7px 14px; border-radius: 7px; font-size: 0.82rem;
+      font-weight: 600; cursor: pointer; border: none; text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-back  { background: rgba(255,255,255,0.10); color:var(--text); }
+    .btn-back:hover  { background: rgba(255,255,255,0.18); }
+    .btn-logout { background: rgba(220,38,38,0.22); color: #FCA5A5; }
+    .btn-logout:hover { background: rgba(220,38,38,0.38); }
+
+    /* ── Layout ── */
+    main { max-width: 1100px; margin: 28px auto; padding: 0 18px 60px; }
+
+    /* ── Cards ── */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 20px; }
+    .card-header {
+      background: #F8FAFC; border-bottom: 1px solid var(--border);
+      padding: 12px 18px; font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .card-body { padding: 18px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border: none; border-radius: 7px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-d); }
+    .btn-danger  { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+    .btn-danger:hover:not(:disabled)  { background: #FEE2E2; }
+    .btn-edit    { background: #EFF6FF; color: var(--primary); border: 1px solid #BFDBFE; }
+    .btn-edit:hover { background: #DBEAFE; }
+    .btn-sm { padding: 5px 11px; font-size: 0.78rem; }
+
+    /* ── Add Parameter Form ── */
+    .collapsible-form { display: none; }
+    .collapsible-form.open { display: block; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media(max-width:600px){ .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 8px 11px; border: 1px solid var(--border);
+      border-radius: 7px; font-size: 0.88rem; color: var(--text);
+      background: var(--input-bg); transition: border-color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,111,181,0.12);
+    }
+    select option { background-color: var(--bg); color: var(--text); }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .std-block {
+      background: #F8FAFC; border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; margin-bottom: 12px;
+    }
+    .std-block h4 { font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+    /* ── Parameter Table ── */
+    .param-table { width: 100%; border-collapse: collapse; }
+    .param-table th {
+      background: #F1F5F9; font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+      padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .param-table td { padding: 10px 12px; border-bottom: 1px solid #F1F5F9; font-size: 0.86rem; vertical-align: middle; }
+    .param-table tr:last-child td { border-bottom: none; }
+    .param-table tr:hover td { background: #FAFBFF; }
+    .std-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .std-pill {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: #EFF6FF; color: var(--primary); border: 1px solid #BFDBFE;
+    }
+    .std-pill.who { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+    .td-actions { display: flex; gap: 6px; }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55); z-index: 500;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 660px;
+      max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: modalIn 0.2s ease-out;
+    }
+    @keyframes modalIn { from { opacity:0; transform: scale(0.95) translateY(-10px); } to { opacity:1; transform:none; } }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 0.95rem; font-weight: 700; }
+    .modal-close { background:none; border:none; font-size: 1.3rem; cursor:pointer; color: var(--muted); padding: 2px 6px; border-radius:4px; }
+    .modal-close:hover { background: #F1F5F9; }
+    .modal-body { padding: 20px; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display:flex; gap:10px; justify-content: flex-end; }
+
+    /* ── Change Password ── */
+    #pw-msg { font-size:0.82rem; margin-top:8px; }
+    .msg-ok   { color: var(--pass); }
+    .msg-fail { color: var(--fail); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1E293B; color: var(--text); padding: 11px 18px;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s ease; z-index: 999; pointer-events:none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok   { background: #065F46; }
+    #toast.err  { background: #991B1B; }
+
+    .spinner { display:inline-block; width:13px; height:13px; border:2px solid rgba(255,255,255,0.4); border-top-color:var(--text); border-radius:50%; animation:spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* search box in table header */
+    #param-search { max-width: 220px; padding: 6px 10px; }
+  </style>
+
+</head>
+
+<body>
+
+<header>
+  <h1>
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="logo"
+         style="width:26px;height:26px;object-fit:contain;" />
+    Admin Dashboard
+    <span class="header-badge">ADMIN</span>
+  </h1>
+  <div class="header-actions">
+    <span style="font-size:0.8rem;color:#94A3B8;">👤 {{ username }}</span>
+    <a href="/" class="btn-header btn-back">← Main App</a>
+    <a href="/logout" class="btn-header btn-logout">⏻ Logout</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Global Insights Dashboard ─────────────────── -->
+  <div class="dashboard-grid" id="admin-metrics" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+    <div class="card" style="padding:16px; border-left: 4px solid var(--primary);">
+      <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Registered Users</div>
+      <div id="metric-users" style="font-size:1.8rem; font-weight:800; color:var(--text); margin-top:8px;">
+        <span class="spinner" style="border-top-color:var(--primary); width:18px; height:18px;"></span>
+      </div>
+    </div>
+    <div class="card" style="padding:16px; border-left: 4px solid #10B981;">
+      <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Global Test Sessions</div>
+      <div id="metric-tests" style="font-size:1.8rem; font-weight:800; color:var(--text); margin-top:8px;">
+        <span class="spinner" style="border-top-color:#10B981; width:18px; height:18px;"></span>
+      </div>
+    </div>
+    <div class="card" style="padding:16px; border-left: 4px solid var(--fail);">
+      <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Highest Failure Rate</div>
+      <div id="metric-danger" style="font-size:1.2rem; font-weight:800; color:var(--fail); margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        <span class="spinner" style="border-top-color:var(--fail); width:18px; height:18px;"></span>
+      </div>
+      <div id="metric-danger-rate" style="font-size:0.75rem; color:var(--muted); margin-top:2px;">&nbsp;</div>
+    </div>
+  </div>
+
+  <!-- ── Add Parameter ─────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      ➕ Add New Parameter
+      <button class="btn btn-primary btn-sm" onclick="toggleAddForm()">
+        <span id="add-btn-text">Open Form</span>
+      </button>
+    </div>
+    <div class="card-body collapsible-form" id="add-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="new-name">Parameter Name *</label>
+          <input type="text" id="new-name" placeholder="e.g. Magnesium (Mg)" />
+        </div>
+        <div class="form-group">
+          <label for="new-unit">Unit *</label>
+          <input type="text" id="new-unit" placeholder="e.g. mg/L" />
+        </div>
+        <div class="form-group">
+          <label for="new-phys-min">Physical Min (validation only)</label>
+          <input type="number" id="new-phys-min" value="0" step="any" />
+        </div>
+        <div class="form-group">
+          <label for="new-phys-max">Physical Max (validation only)</label>
+          <input type="number" id="new-phys-max" value="99999" step="any" />
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+        Add up to 2 standards (NAFDAC and/or WHO). Leave authority blank to skip that block.
+      </p>
+
+      <!-- Standard 1 -->
+      <div class="std-block">
+        <h4>Standard 1</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Authority</label>
+            <select class="new-std-authority">
+              <option value="">— None —</option>
+              <option value="NAFDAC">NAFDAC</option>
+              <option value="WHO Guidelines">WHO Guidelines</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Standard Date</label>
+            <input type="text" class="new-std-date" placeholder="YYYY-MM-DD" value="{{ today }}" />
+          </div>
+          <div class="form-group">
+            <label>Max Limit</label>
+            <input type="number" class="new-std-max" step="any" placeholder="Leave blank if none" />
+          </div>
+          <div class="form-group">
+            <label>Min Limit</label>
+            <input type="number" class="new-std-min" step="any" placeholder="Leave blank if none" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Consequence (if exceeded)</label>
+          <textarea class="new-std-consequence" rows="2" placeholder="Health risk description…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Solution / Treatment</label>
+          <textarea class="new-std-solution" rows="2" placeholder="Recommended treatment…"></textarea>
+        </div>
+      </div>
+
+      <!-- Standard 2 -->
+      <div class="std-block">
+        <h4>Standard 2 (optional)</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Authority</label>
+            <select class="new-std-authority">
+              <option value="">— None —</option>
+              <option value="NAFDAC">NAFDAC</option>
+              <option value="WHO Guidelines">WHO Guidelines</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Standard Date</label>
+            <input type="text" class="new-std-date" placeholder="YYYY-MM-DD" value="{{ today }}" />
+          </div>
+          <div class="form-group">
+            <label>Max Limit</label>
+            <input type="number" class="new-std-max" step="any" placeholder="Leave blank if none" />
+          </div>
+          <div class="form-group">
+            <label>Min Limit</label>
+            <input type="number" class="new-std-min" step="any" placeholder="Leave blank if none" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Consequence</label>
+          <textarea class="new-std-consequence" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Solution</label>
+          <textarea class="new-std-solution" rows="2"></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-add-param" onclick="submitNewParam()">
+        ➕ Add Parameter
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Parameter Table ───────────────── -->
+  <div class="card">
+    <div class="card-header">
+      📋 All Parameters
+      <input type="text" id="param-search" placeholder="🔍 Filter table…" oninput="filterTable()" autocomplete="new-password" spellcheck="false" />
+    </div>
+    <div class="card-body" style="padding:0;">
+      <table class="param-table" id="param-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Unit</th>
+            <th>Standards</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="param-tbody">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Change Password ───────────────── -->
+  <div class="card">
+    <div class="card-header">🔑 Change Password</div>
+    <div class="card-body" style="max-width:400px;">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="pw-old" />
+      </div>
+      <div class="form-group">
+        <label>New Password (min 8 chars)</label>
+        <input type="password" id="pw-new" />
+      </div>
+      <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+      <div id="pw-msg"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Edit Modal ──────────────────────────────── -->
+<div class="modal-backdrop" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Edit Parameter</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Name *</label>
+          <input type="text" id="edit-name" />
+        </div>
+        <div class="form-group">
+          <label>Unit *</label>
+          <input type="text" id="edit-unit" />
+        </div>
+        <div class="form-group">
+          <label>Physical Min</label>
+          <input type="number" id="edit-phys-min" step="any" />
+        </div>
+        <div class="form-group">
+          <label>Physical Max</label>
+          <input type="number" id="edit-phys-max" step="any" />
+        </div>
+      </div>
+      <hr class="divider" />
+      <div id="edit-standards-container"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" style="margin-right:auto;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="btn-save-edit" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── State ────────────────────────────────
+  let allParams = [];
+  let editingParam = null;
+
+  // ── Init ─────────────────────────────────
+  loadParams();
+
+  async function loadParams() {
+    try {
+      const res  = await fetch('/api/owner/parameters');
+      const data = await res.json();
+      allParams  = data.parameters || [];
+      renderTable(allParams);
+    } catch {
+      showToast('Failed to load parameters.', 'err');
+    }
+  }
+
+  // ── Table rendering ───────────────────────
+  function renderTable(params) {
+    const tbody = document.getElementById('param-tbody');
+    if (!params.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No parameters yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = params.map(p => {
+      const pills = (p.standards || []).map(s => {
+        const cls = s.authority === 'WHO Guidelines' ? 'who' : '';
+        return `<span class="std-pill ${cls}">${esc(s.authority)}</span>`;
+      }).join('');
+      return `<tr>
+        <td style="font-weight:600;">${esc(p.name)}</td>
+        <td style="color:var(--muted);">${esc(p.unit)}</td>
+        <td><div class="std-pills">${pills || '—'}</div></td>
+        <td><div class="td-actions">
+          <button class="btn btn-edit btn-sm" onclick="openEdit('${p.id}')">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteParam('${p.id}', '${esc(p.name)}')">🗑 Delete</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterTable() {
+    const q = document.getElementById('param-search').value.toLowerCase();
+    const filtered = allParams.filter(p =>
+      p.name.toLowerCase().includes(q) || p.unit.toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  // ── Add form toggle ────────────────────────
+  function toggleAddForm() {
+    const form = document.getElementById('add-form');
+    const open = form.classList.toggle('open');
+    document.getElementById('add-btn-text').textContent = open ? 'Close Form' : 'Open Form';
+  }
+
+  // ── Build standards payload from add form ──
+  function buildStandardsFromForm() {
+    const authorities   = document.querySelectorAll('.new-std-authority');
+    const dates         = document.querySelectorAll('.new-std-date');
+    const maxes         = document.querySelectorAll('.new-std-max');
+    const mins          = document.querySelectorAll('.new-std-min');
+    const consequences  = document.querySelectorAll('.new-std-consequence');
+    const solutions     = document.querySelectorAll('.new-std-solution');
+    const standards = [];
+    for (let i = 0; i < authorities.length; i++) {
+      const auth = authorities[i].value;
+      if (!auth) continue;
+      const s = {
+        authority:    auth,
+        standard_date: dates[i].value,
+        consequence:  consequences[i].value,
+        solution:     solutions[i].value,
+      };
+      if (maxes[i].value !== '') s.max_limit = parseFloat(maxes[i].value);
+      if (mins[i].value  !== '') s.min_limit = parseFloat(mins[i].value);
+      standards.push(s);
+    }
+    return standards;
+  }
+
+  async function submitNewParam() {
+    const name = document.getElementById('new-name').value.trim();
+    const unit = document.getElementById('new-unit').value.trim();
+    if (!name || !unit) { showToast('Name and Unit are required.', 'err'); return; }
+
+    const btn = document.getElementById('btn-add-param');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+    try {
+      const res = await fetch('/api/owner/parameters', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, unit,
+          physical_min: parseFloat(document.getElementById('new-phys-min').value) || 0,
+          physical_max: parseFloat(document.getElementById('new-phys-max').value) || 99999,
+          standards: buildStandardsFromForm(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Add failed.', 'err'); return; }
+      showToast(`"${name}" added successfully!`, 'ok');
+      await loadParams();
+      document.getElementById('add-form').classList.remove('open');
+      document.getElementById('add-btn-text').textContent = 'Open Form';
+    } catch {
+      showToast('Server error.', 'err');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '➕ Add Parameter';
+    }
+  }
+
+  // ── Edit Modal ─────────────────────────────
+  function openEdit(id) {
+    editingParam = allParams.find(p => p.id === id);
+    if (!editingParam) return;
+
+    document.getElementById('edit-id').value        = editingParam.id;
+    document.getElementById('edit-name').value      = editingParam.name;
+    document.getElementById('edit-unit').value      = editingParam.unit;
+    document.getElementById('edit-phys-min').value  = editingParam.physical_min ?? 0;
+    document.getElementById('edit-phys-max').value  = editingParam.physical_max ?? 99999;
+
+    // Build standards editor
+    const container = document.getElementById('edit-standards-container');
+    const stds = editingParam.standards || [];
+    // Ensure at least 2 slots
+    while (stds.length < 2) stds.push({});
+
+    container.innerHTML = stds.map((s, i) => `
+      <div class="std-block" id="edit-std-${i}">
+        <h4>Standard ${i+1}</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Authority</label>
+            <select class="edit-std-authority">
+              <option value="">— None —</option>
+              <option value="NAFDAC" ${s.authority === 'NAFDAC' ? 'selected' : ''}>NAFDAC</option>
+              <option value="WHO Guidelines" ${s.authority === 'WHO Guidelines' ? 'selected' : ''}>WHO Guidelines</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Standard Date</label>
+            <input type="text" class="edit-std-date" value="${s.standard_date || ''}" />
+          </div>
+          <div class="form-group">
+            <label>Max Limit</label>
+            <input type="number" class="edit-std-max" step="any" value="${s.max_limit !== undefined ? s.max_limit : ''}" />
+          </div>
+          <div class="form-group">
+            <label>Min Limit</label>
+            <input type="number" class="edit-std-min" step="any" value="${s.min_limit !== undefined ? s.min_limit : ''}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Consequence</label>
+          <textarea class="edit-std-consequence" rows="2">${s.consequence || ''}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Solution</label>
+          <textarea class="edit-std-solution" rows="2">${s.solution || ''}</textarea>
+        </div>
+      </div>
+    `).join('<hr class="divider" />');
+
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+    editingParam = null;
+  }
+
+  function buildEditStandards() {
+    const authorities  = document.querySelectorAll('.edit-std-authority');
+    const dates        = document.querySelectorAll('.edit-std-date');
+    const maxes        = document.querySelectorAll('.edit-std-max');
+    const mins         = document.querySelectorAll('.edit-std-min');
+    const consequences = document.querySelectorAll('.edit-std-consequence');
+    const solutions    = document.querySelectorAll('.edit-std-solution');
+    const standards = [];
+    for (let i = 0; i < authorities.length; i++) {
+      const auth = authorities[i].value;
+      if (!auth) continue;
+      const s = {
+        authority: auth,
+        standard_date: dates[i].value,
+        consequence: consequences[i].value,
+        solution: solutions[i].value,
+      };
+      if (maxes[i].value !== '') s.max_limit = parseFloat(maxes[i].value);
+      if (mins[i].value  !== '') s.min_limit = parseFloat(mins[i].value);
+      standards.push(s);
+    }
+    return standards;
+  }
+
+  async function saveEdit() {
+    if (!editingParam) return;
+    const btn = document.getElementById('btn-save-edit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+    const payload = {
+      name:         document.getElementById('edit-name').value.trim(),
+      unit:         document.getElementById('edit-unit').value.trim(),
+      physical_min: parseFloat(document.getElementById('edit-phys-min').value) || 0,
+      physical_max: parseFloat(document.getElementById('edit-phys-max').value) || 99999,
+      standards:    buildEditStandards(),
+    };
+
+    try {
+      const res = await fetch(`/api/owner/parameters/${editingParam.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Save failed.', 'err'); return; }
+      showToast('Parameter updated!', 'ok');
+      closeModal();
+      await loadParams();
+    } catch {
+      showToast('Server error.', 'err');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '💾 Save Changes';
+    }
+  }
+
+  // ── Delete ─────────────────────────────────
+  async function deleteParam(id, name) {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    try {
+      const res = await fetch(`/api/owner/parameters/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Delete failed.', 'err'); return; }
+      showToast(`"${name}" deleted.`, 'ok');
+      await loadParams();
+    } catch {
+      showToast('Server error.', 'err');
+    }
+  }
+
+  // ── Change Password ────────────────────────
+  async function changePassword() {
+    const old_pw  = document.getElementById('pw-old').value;
+    const new_pw  = document.getElementById('pw-new').value;
+    const msgEl   = document.getElementById('pw-msg');
+    msgEl.textContent = '';
+    msgEl.className   = '';
+
+    try {
+      const res = await fetch('/api/owner/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old_password: old_pw, new_password: new_pw }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msgEl.textContent = data.error;
+        msgEl.className   = 'msg-fail';
+      } else {
+        msgEl.textContent = '✓ Password updated successfully!';
+        msgEl.className   = 'msg-ok';
+        document.getElementById('pw-old').value = '';
+        document.getElementById('pw-new').value = '';
+      }
+    } catch {
+      msgEl.textContent = 'Server error.';
+      msgEl.className   = 'msg-fail';
+    }
+  }
+
+  // ── Toast ──────────────────────────────────
+  let toastTimer;
+  function showToast(msg, type = 'ok') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+  }
+
+  // ── Close modal on backdrop click ──────────
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Escape key closes modal ────────────────
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── Utility ───────────────────────────────
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  
+  // ── Load Global Metrics ──────────────────────
+  async function loadMetrics() {
+    try {
+      const res = await fetch('/api/owner/metrics');
+      const data = await res.json();
+      document.getElementById('metric-users').textContent = data.total_users;
+      document.getElementById('metric-tests').textContent = data.total_sessions;
+      if (data.most_dangerous === "N/A" || data.most_dangerous === "") {
+        document.getElementById('metric-danger').textContent = "N/A";
+        document.getElementById('metric-danger-rate').innerHTML = "&nbsp;";
+      } else {
+        document.getElementById('metric-danger').textContent = data.most_dangerous;
+        document.getElementById('metric-danger-rate').textContent = 
+          `${data.dangerous_amount} flaged tests (${(data.highest_rate * 100).toFixed(1)}% failure rate)`;
+      }
+    } catch (e) {
+      console.error(e);
+      document.getElementById('metric-users').textContent = "-";
+      document.getElementById('metric-tests').textContent = "-";
+      document.getElementById('metric-danger').textContent = "Error";
+      document.getElementById('metric-danger-rate').innerHTML = "&nbsp;";
+    }
+  }
+  loadMetrics();
+</script>
+</body>
+</html>
