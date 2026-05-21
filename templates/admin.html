@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard — Water Quality Compliance Suite</title>
   <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='watercheck-ui.css') }}" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -177,9 +179,9 @@
 
 </head>
 
-<body>
+<body class="wc-shell">
 
-<header>
+<header class="wc-app-header">
   <h1>
     <img src="{{ url_for('static', filename='logo.png') }}" alt="logo"
          style="width:26px;height:26px;object-fit:contain;" />
@@ -187,13 +189,31 @@
     <span class="header-badge">ADMIN</span>
   </h1>
   <div class="header-actions">
+    <button class="mobile-menu-btn" onclick="openDrawer()" title="Menu" aria-label="Open menu">
+      <span class="wc-menu-lines" aria-hidden="true"></span>
+    </button>
     <span style="font-size:0.8rem;color:#94A3B8;">👤 {{ username }}</span>
     <a href="/" class="btn-header btn-back">← Main App</a>
     <a href="/logout" class="btn-header btn-logout">⏻ Logout</a>
   </div>
 </header>
 
-<main>
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">&times;</button>
+  <div class="drawer-profile">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="WaterCheck logo" style="width:42px;height:42px;object-fit:contain;margin-bottom:12px;" />
+    <div style="font-weight:800;font-size:1.05rem;color:#fff;">Admin Console</div>
+    <div style="color:var(--muted);font-size:0.86rem;">{{ username }}</div>
+  </div>
+  <div class="drawer-nav">
+    <a href="/" class="btn-header btn-back">Main App</a>
+    <a href="/records" class="btn-header btn-back">Records</a>
+    <a href="/logout" class="btn-header btn-logout">Logout</a>
+  </div>
+</div>
+
+<main class="wc-content">
 
   <!-- ── Global Insights Dashboard ─────────────────── -->
   <div class="dashboard-grid" id="admin-metrics" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
@@ -409,6 +429,11 @@
 <div id="toast"></div>
 
 <script>
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  function csrfHeaders(headers = {}) {
+    return { ...headers, 'X-CSRFToken': csrfToken };
+  }
+
   // ── State ────────────────────────────────
   let allParams = [];
   let editingParam = null;
@@ -440,10 +465,10 @@
         return `<span class="std-pill ${cls}">${esc(s.authority)}</span>`;
       }).join('');
       return `<tr>
-        <td style="font-weight:600;">${esc(p.name)}</td>
-        <td style="color:var(--muted);">${esc(p.unit)}</td>
-        <td><div class="std-pills">${pills || '—'}</div></td>
-        <td><div class="td-actions">
+        <td data-label="Name" style="font-weight:600;">${esc(p.name)}</td>
+        <td data-label="Unit" style="color:var(--muted);">${esc(p.unit)}</td>
+        <td data-label="Standards"><div class="std-pills">${pills || '—'}</div></td>
+        <td data-label="Actions"><div class="td-actions">
           <button class="btn btn-edit btn-sm" onclick="openEdit('${p.id}')">✏️ Edit</button>
           <button class="btn btn-danger btn-sm" onclick="deleteParam('${p.id}', '${esc(p.name)}')">🗑 Delete</button>
         </div></td>
@@ -503,7 +528,7 @@
     try {
       const res = await fetch('/api/owner/parameters', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           name, unit,
           physical_min: parseFloat(document.getElementById('new-phys-min').value) || 0,
@@ -627,7 +652,7 @@
     try {
       const res = await fetch(`/api/owner/parameters/${editingParam.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -647,7 +672,7 @@
   async function deleteParam(id, name) {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`/api/owner/parameters/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/owner/parameters/${id}`, { method: 'DELETE', headers: csrfHeaders() });
       const data = await res.json();
       if (!res.ok) { showToast(data.error || 'Delete failed.', 'err'); return; }
       showToast(`"${name}" deleted.`, 'ok');
@@ -668,7 +693,7 @@
     try {
       const res = await fetch('/api/owner/change-password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ old_password: old_pw, new_password: new_pw }),
       });
       const data = await res.json();
@@ -734,6 +759,18 @@
     }
   }
   loadMetrics();
+
+  function openDrawer() {
+    document.getElementById('side-drawer').classList.add('open');
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    document.getElementById('side-drawer').classList.remove('open');
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
 </script>
 </body>
 </html>

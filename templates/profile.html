@@ -6,6 +6,8 @@
   <title>User Profile — Water Quality</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='watercheck-ui.css') }}" />
   <meta name="theme-color" content="#0F2942" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,6 +42,77 @@
     .btn-primary:hover { background: #2b84df; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); }
     .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      padding: 6px;
+      border-radius: 6px;
+      margin-left: auto;
+    }
+    .mobile-menu-btn:hover { background: rgba(255,255,255,0.1); }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -280px;
+      width: 280px;
+      height: 100vh;
+      background: rgba(15, 41, 66, 0.95);
+      backdrop-filter: blur(16px);
+      z-index: 999;
+      border-left: 1px solid rgba(255,255,255,0.1);
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 998;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-close {
+      align-self: flex-end;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.8rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+    .drawer-profile {
+      text-align: center;
+      margin: 32px 0 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-nav .btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      header { max-width: 100%; gap: 10px; }
+      header a { display: none; }
+      .mobile-menu-btn { display: block; }
+      main { max-width: 100%; }
+    }
     main { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 20px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
     .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 1.05rem; }
@@ -57,12 +130,33 @@
 
 </head>
 
-<body>
+<body class="wc-shell">
 
-<header>
+<header class="wc-app-header">
   <h1>&#128100; My Profile</h1>
-  <a href="/" class="btn" style="color:var(--muted); background:rgba(255,255,255,0.1)">Back to App</a>
+  <div class="header-actions" style="display:flex; align-items:center; gap:10px;">
+    <button class="mobile-menu-btn" onclick="openDrawer()" title="Menu" aria-label="Open menu">
+      <span class="wc-menu-lines" aria-hidden="true"></span>
+    </button>
+    <a href="/" class="btn" style="color:var(--muted); background:rgba(255,255,255,0.1)">Back to App</a>
+  </div>
 </header>
+
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">&times;</button>
+  <div class="drawer-profile">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" style="margin-bottom:12px;"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+    <div style="font-weight:700; font-size:1.1rem; color:#fff;">Profile Menu</div>
+    <div style="color:#CFE8FF; font-size:0.85rem;">Quick navigation</div>
+  </div>
+  <div class="drawer-nav">
+    <a href="/" class="btn btn-primary">Back to App</a>
+    <a href="/about" class="btn">About WaterCheck</a>
+    <a href="/records" class="btn">My Records</a>
+    <a href="/logout" class="btn">Logout</a>
+  </div>
+</div>
 
 <!-- Custom Modal Overlay -->
 <div id="custom-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center;">
@@ -76,7 +170,7 @@
   </div>
 </div>
 
-<main>
+<main class="wc-content">
   <div class="card">
     <div class="card-header">Change Password</div>
     <div class="card-body">
@@ -110,6 +204,11 @@
 </main>
 
 <script>
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  function csrfHeaders(headers = {}) {
+    return { ...headers, 'X-CSRFToken': csrfToken };
+  }
+
   async function changePassword() {
     const old_pw = document.getElementById('pw-old').value;
     const new_pw = document.getElementById('pw-new').value;
@@ -127,7 +226,7 @@
     try {
       const res = await fetch('/api/profile/change-password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ old_password: old_pw, new_password: new_pw })
       });
       const data = await res.json();
@@ -172,7 +271,7 @@
     msgEl.innerHTML = '<span style="color:var(--muted)">Wiping data...</span>';
     
     try {
-      const res = await fetch('/api/profile/wipe-history', { method: 'POST' });
+      const res = await fetch('/api/profile/wipe-history', { method: 'POST', headers: csrfHeaders() });
       const data = await res.json();
       if (!res.ok) {
         msgEl.className = 'msg msg-fail';
@@ -199,7 +298,7 @@
     msgEl.innerHTML = '<span style="color:var(--muted)">Deleting account...</span>';
     
     try {
-      const res = await fetch('/api/profile/delete-account', { method: 'POST' });
+      const res = await fetch('/api/profile/delete-account', { method: 'POST', headers: csrfHeaders() });
       const data = await res.json();
       if (!res.ok) {
         msgEl.className = 'msg msg-fail';
@@ -213,6 +312,20 @@
       msgEl.className = 'msg msg-fail';
       msgEl.textContent = 'Server connection error.';
     }
+  }
+</script>
+
+<script>
+  function openDrawer() {
+    document.getElementById('side-drawer').classList.add('open');
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    document.getElementById('side-drawer').classList.remove('open');
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.body.style.overflow = '';
   }
 </script>
 

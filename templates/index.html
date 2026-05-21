@@ -8,6 +8,8 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}" />
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='watercheck-ui.css') }}" />
   <meta name="theme-color" content="#0F2942" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -552,9 +554,9 @@
 
 </head>
 
-<body>
+<body class="wc-shell">
 
-<header>
+<header class="wc-app-header">
   <div class="title-group">
     <h1>
       <img class="logo-image" src="{{ url_for('static', filename='logo.png') }}" alt="Water Quality logo" />
@@ -563,10 +565,11 @@
     <div class="subtitle">According to WHO and NAFDAC Guidelines</div>
   </div>
   <div class="header-user">
-    <span class="header-username" style="display:inline-block; font-weight:600; color:#fff; border-right:1px solid rgba(255,255,255,0.2); padding-right:12px; margin-right:4px;">&#128075; Welcome, {{ username }}</span>
-    <button class="mobile-menu-btn" onclick="openDrawer()" title="Menu" style="color: #fff;">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span class="header-username">&#128075; {{ username }}</span>
+    <button class="mobile-menu-btn" onclick="openDrawer()" title="Menu" aria-label="Open menu" style="color: #fff;">
+      <span class="wc-menu-lines" aria-hidden="true"></span>
     </button>
+    <a href="/about" class="btn-hdr" style="margin-right: 8px; color:#fff;">About</a>
     <a href="/records" class="btn-hdr btn-hdr-records" style="margin-right: 8px;">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Records
     </a>
@@ -581,13 +584,16 @@
 
 <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
 <div class="side-drawer" id="side-drawer">
-  <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+  <button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">&times;</button>
   <div class="drawer-profile">
     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" style="margin-bottom:12px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
     <div style="font-weight:700; font-size:1.1rem; color:#fff;">Welcome</div>
     <div style="color:#CFE8FF; font-size:0.85rem;">{{ username }}</div>
   </div>
   <div class="drawer-nav">
+    <a href="/about" class="btn-hdr btn-hdr-records">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg> About WaterCheck
+    </a>
     <a href="/records" class="btn-hdr btn-hdr-records">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> My Records
     </a>
@@ -600,7 +606,7 @@
   </div>
 </div>
 
-<main>
+<main class="wc-analysis-layout">
 
   <!-- â”€â”€ LEFT: Input Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
   <div>
@@ -636,7 +642,7 @@
           <input type="number" id="value-input" step="any" placeholder="Enter numeric value" />
         </div>
 
-        <button class="btn btn-add" id="btn-add">&#43; Add to Batch</button>
+        <button class="btn btn-add" id="btn-add"><span aria-hidden="true">+</span> Add to Batch</button>
 
         <div class="card-header" style="margin: 0 -16px 10px; padding-left: 16px; border-top: 1px solid var(--border);">
           Batch Queue
@@ -664,16 +670,16 @@
         </div>
 
         <button class="btn btn-primary" id="btn-analyze" disabled>
-          &#128269; Run Analysis
+          Run Analysis
         </button>
 
         <!-- Hidden until analysis has been run at least once -->
         <button class="btn btn-pdf" id="btn-report" disabled>
-          &#128196; Download PDF Report
+          Download PDF Report
         </button>
 
         <button class="btn btn-danger" id="btn-clear">
-          &#128465; Clear All
+          Clear All
         </button>
 
       </div>
@@ -858,6 +864,11 @@
   });
 
   // \u00E2\u201D\u20AC\u00E2\u201D\u20AC Load parameters on boot \u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC\u00E2\u201D\u20AC
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  function csrfHeaders(headers = {}) {
+    return { ...headers, 'X-CSRFToken': csrfToken };
+  }
+
   async function loadParameters() {
     try {
       const res  = await fetch('/api/parameters');
@@ -1043,7 +1054,7 @@
     try {
       const res  = await fetch('/api/analyze', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body:    JSON.stringify({ 
           batch: batch.map(b => ({ name: b.name, value: b.value })),
           source: document.getElementById('meta-source') ? document.getElementById('meta-source').value.trim() : '',
@@ -1075,7 +1086,7 @@
           });
           fetch('/api/records', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: csrfHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ 
               batch: recordsBatch,
               source: document.getElementById('meta-source') ? document.getElementById('meta-source').value.trim() : '',
@@ -1101,7 +1112,7 @@
     try {
       const res = await fetch('/api/report', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
         body:    JSON.stringify({ batch: batch.map(b => ({ name: b.name, value: b.value })) }),
       });
       if (!res.ok) {

@@ -8,6 +8,7 @@ import hashlib
 import datetime
 import uuid
 from functools import wraps
+from urllib.parse import urlparse, urljoin
 from flask import (Flask, render_template, request, jsonify,
                    send_file, redirect, url_for, session, g, make_response)
 import io
@@ -17,7 +18,12 @@ from logic import (analyze_batch, generate_comprehensive_pdf_bytes,
                    get_parameter_names, get_db_version, load_data)
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "wq-suite-secret-key-2025-change-in-prod")
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("SECRET_KEY must be set before starting the app.")
+app.secret_key = secret_key
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 # Fix for Render's postgres:// URLs (SQLAlchemy requires postgresql://)
 database_url = os.environ.get('DATABASE_URL', 'sqlite:///watercheck.db')
@@ -28,11 +34,430 @@ app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 from models import db, User, Parameter, Standard, Record
+from populate_db import WHO_NEW_PARAMS
 db.init_app(app)
 
 # Create all database tables automatically on first run
 with app.app_context():
     db.create_all()
+
+
+CSRF_SESSION_KEY = "_csrf_token"
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
+
+
+def get_csrf_token():
+    token = session.get(CSRF_SESSION_KEY)
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session[CSRF_SESSION_KEY] = token
+    return token
+
+
+def is_safe_next_url(target):
+    if not target:
+        return False
+    if not target.startswith("/") or target.startswith("//"):
+        return False
+    test_url = urlparse(urljoin(request.host_url, target))
+    return test_url.scheme in {"http", "https"} and test_url.netloc == urlparse(request.host_url).netloc
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": get_csrf_token()}
+
+
+@app.before_request
+def enforce_csrf():
+    if request.method in SAFE_METHODS:
+        return
+
+    submitted = (
+        request.headers.get("X-CSRFToken")
+        or request.headers.get("X-CSRF-Token")
+        or request.form.get("csrf_token")
+    )
+    token = session.get(CSRF_SESSION_KEY)
+    if not token or not submitted or not secrets.compare_digest(token, submitted):
+        if request.is_json or request.path.startswith("/api/"):
+            return jsonify({"error": "Invalid CSRF token."}), 400
+        return "Invalid CSRF token.", 400
+
+
+COMMON_PARAMETER_SEEDS = [
+    {
+        "id": "core_ph",
+        "name": "pH Level",
+        "unit": "pH",
+        "physical_min": 0.0,
+        "physical_max": 14.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "min_limit": 6.5,
+                "max_limit": 8.5,
+                "consequence": "Water outside the preferred pH range can be corrosive or scale-forming.",
+                "solution": "Adjust treatment chemistry or apply pH correction before distribution.",
+            }
+        ],
+    },
+    {
+        "id": "core_temperature",
+        "name": "Temperature",
+        "unit": "C",
+        "physical_min": -10.0,
+        "physical_max": 60.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 25.0,
+                "consequence": "Warm water can affect taste, treatment performance, and biological growth.",
+                "solution": "Investigate the source temperature and cool or shade the supply if needed.",
+            }
+        ],
+    },
+    {
+        "id": "core_turbidity",
+        "name": "Turbidity",
+        "unit": "NTU",
+        "physical_min": 0.0,
+        "physical_max": 1000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 5.0,
+                "consequence": "High turbidity can shield microbes and reduce disinfection effectiveness.",
+                "solution": "Improve coagulation, filtration, or settling before disinfection.",
+            }
+        ],
+    },
+    {
+        "id": "core_colour",
+        "name": "Colour",
+        "unit": "TCU",
+        "physical_min": 0.0,
+        "physical_max": 500.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 15.0,
+                "consequence": "Visible colour often signals dissolved organics, metals, or poor treatment.",
+                "solution": "Review source water and improve clarification or activated carbon treatment.",
+            }
+        ],
+    },
+    {
+        "id": "core_conductivity",
+        "name": "Conductivity",
+        "unit": "uS/cm",
+        "physical_min": 0.0,
+        "physical_max": 10000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 1000.0,
+                "consequence": "Elevated conductivity suggests high dissolved salts or mineral loading.",
+                "solution": "Check source salinity and consider blending, RO, or ion exchange.",
+            }
+        ],
+    },
+    {
+        "id": "core_tds",
+        "name": "Total Dissolved Solids (TDS)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 10000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 500.0,
+                "consequence": "High dissolved solids can affect taste and indicate salinity issues.",
+                "solution": "Use reverse osmosis, blending, or source control to reduce dissolved solids.",
+            }
+        ],
+    },
+    {
+        "id": "core_do",
+        "name": "Dissolved Oxygen (DO)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 20.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "min_limit": 5.0,
+                "consequence": "Low dissolved oxygen can indicate stagnant or stressed water conditions.",
+                "solution": "Investigate aeration, turnover, and upstream contamination sources.",
+            }
+        ],
+    },
+    {
+        "id": "core_hardness",
+        "name": "Total Hardness (CaCO3)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 2000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 500.0,
+                "consequence": "Hard water can cause scale formation and reduced soap performance.",
+                "solution": "Apply softening or blend with lower-hardness water if needed.",
+            }
+        ],
+    },
+    {
+        "id": "core_residual_chlorine",
+        "name": "Residual Chlorine (Free)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 10.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "min_limit": 0.2,
+                "max_limit": 0.5,
+                "consequence": "Too little chlorine can allow microbial regrowth; too much can affect taste.",
+                "solution": "Balance dose, contact time, and demand to keep residual chlorine in range.",
+            }
+        ],
+    },
+    {
+        "id": "core_total_coliforms",
+        "name": "Total Coliforms",
+        "unit": "CFU/100 mL",
+        "physical_min": 0.0,
+        "physical_max": 1000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 0.0,
+                "consequence": "Any detectable coliforms suggest possible contamination or treatment failure.",
+                "solution": "Recheck disinfection, source protection, and distribution hygiene.",
+            }
+        ],
+    },
+    {
+        "id": "core_ecoli",
+        "name": "E. Coli",
+        "unit": "CFU/100 mL",
+        "physical_min": 0.0,
+        "physical_max": 1000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 0.0,
+                "consequence": "E. coli indicates recent fecal contamination.",
+                "solution": "Stop use for drinking until the source is disinfected and retested.",
+            }
+        ],
+    },
+    {
+        "id": "core_nitrate",
+        "name": "Nitrate (NO3)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 1000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 50.0,
+                "consequence": "High nitrate is a health concern, especially for infants.",
+                "solution": "Identify fertilizer or wastewater sources and treat with RO or ion exchange.",
+            }
+        ],
+    },
+    {
+        "id": "core_nitrite",
+        "name": "Nitrite (NO2)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 1000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 3.0,
+                "consequence": "Nitrite is more reactive than nitrate and can pose acute health risks.",
+                "solution": "Check biological treatment performance and limit upstream contamination.",
+            }
+        ],
+    },
+    {
+        "id": "core_iron",
+        "name": "Iron (Fe)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 100.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 0.3,
+                "consequence": "High iron can stain fixtures and indicate corrosion or source water issues.",
+                "solution": "Use aeration, oxidation, and filtration to remove excess iron.",
+            }
+        ],
+    },
+    {
+        "id": "core_lead",
+        "name": "Lead (Pb)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 10.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 0.01,
+                "consequence": "Lead is a serious health risk even at very low concentrations.",
+                "solution": "Inspect plumbing, replace lead-bearing components, and consider POE/POU treatment.",
+            }
+        ],
+    },
+    {
+        "id": "core_arsenic",
+        "name": "Arsenic (As)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 10.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 0.01,
+                "consequence": "Arsenic exposure is a long-term health hazard and must be reduced immediately.",
+                "solution": "Use adsorption, RO, or source substitution after confirming the source.",
+            }
+        ],
+    },
+    {
+        "id": "core_copper",
+        "name": "Copper (Cu)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 100.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 2.0,
+                "consequence": "Elevated copper can cause taste issues and indicate pipe corrosion.",
+                "solution": "Check plumbing corrosion and adjust water chemistry or treatment.",
+            }
+        ],
+    },
+    {
+        "id": "core_fluoride",
+        "name": "Fluoride (F)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 20.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 1.5,
+                "consequence": "Too much fluoride can cause dental or skeletal fluorosis.",
+                "solution": "Consider blending, adsorption, or RO if source levels are high.",
+            }
+        ],
+    },
+    {
+        "id": "core_zinc",
+        "name": "Zinc (Zn)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 100.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 3.0,
+                "consequence": "High zinc can affect taste and indicate corrosion or industrial contamination.",
+                "solution": "Review source water and pipe condition, then apply suitable treatment.",
+            }
+        ],
+    },
+    {
+        "id": "core_sulfate",
+        "name": "Sulfate (SO4)",
+        "unit": "mg/L",
+        "physical_min": 0.0,
+        "physical_max": 5000.0,
+        "standards": [
+            {
+                "authority": "WHO Guidelines",
+                "standard_date": "2025-05-21",
+                "max_limit": 250.0,
+                "consequence": "High sulfate can affect taste and may cause laxative effects at elevated levels.",
+                "solution": "Use RO, blending, or source control to reduce sulfate concentration.",
+            }
+        ],
+    },
+]
+
+
+def seed_default_parameters():
+    if Parameter.query.first() is not None:
+        return
+
+    seeded_at = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+
+    for index, (name, unit, limit, consequence, solution) in enumerate(WHO_NEW_PARAMS, start=1):
+        parameter = Parameter(
+            id=f"who_{index:03d}",
+            name=name,
+            unit=unit,
+            physical_min=0.0,
+            physical_max=max(float(limit) * 10.0, 1000.0),
+        )
+        parameter.standards.append(Standard(
+            authority="WHO Guidelines",
+            standard_date="2022-03-21",
+            max_limit=float(limit),
+            consequence=consequence,
+            solution=solution,
+        ))
+        db.session.add(parameter)
+
+    for seed in COMMON_PARAMETER_SEEDS:
+        parameter = Parameter(
+            id=seed["id"],
+            name=seed["name"],
+            unit=seed["unit"],
+            physical_min=seed["physical_min"],
+            physical_max=seed["physical_max"],
+        )
+        for std in seed["standards"]:
+            parameter.standards.append(Standard(
+                authority=std["authority"],
+                standard_date=std.get("standard_date", seeded_at),
+                max_limit=std.get("max_limit"),
+                min_limit=std.get("min_limit"),
+                consequence=std.get("consequence", ""),
+                solution=std.get("solution", ""),
+            ))
+        db.session.add(parameter)
+
+    db.session.commit()
+
+
+with app.app_context():
+    seed_default_parameters()
 
 # ─────────────────────────────────────────────
 # USER STORE
@@ -122,6 +547,8 @@ def login():
             session["username"] = user.username
             session["role"]     = user.role
             next_page = request.form.get("next") or url_for("index")
+            if not is_safe_next_url(next_page):
+                next_page = url_for("index")
             return redirect(next_page)
         else:
             error = "Invalid username or password. Please try again."
@@ -145,9 +572,7 @@ def register():
         password = request.form.get("password", "")
         email = request.form.get("email", "").strip() or None
         
-        if User.query.count() >= 10:
-            error = "Oops, WaterCheck is at capacity and not taking new users right now."
-        elif User.query.filter((db.func.lower(User.username) == username.lower())).first():
+        if User.query.filter((db.func.lower(User.username) == username.lower())).first():
             error = "Username is already taken."
         elif email and User.query.filter((db.func.lower(User.email) == email.lower())).first():
             error = "Email is already registered."
@@ -171,7 +596,7 @@ def register():
 
 @app.route("/api/check-capacity")
 def check_capacity():
-    return jsonify({"at_capacity": User.query.count() >= 10})
+    return jsonify({"at_capacity": False})
 
 @app.route("/logout")
 def logout():
@@ -265,6 +690,16 @@ def index():
     """Serve the single-page frontend."""
     return render_template(
         "index.html",
+        username=session.get("username"),
+        role=session.get("role"),
+    )
+
+
+@app.route("/about")
+@login_required
+def about_page():
+    return render_template(
+        "about.html",
         username=session.get("username"),
         role=session.get("role"),
     )
@@ -745,4 +1180,4 @@ def _parse_standards(raw_list):
 # ─────────────────────────────────────────────
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", debug=True, port=5000)
+    app.run(host="0.0.0.0", debug=os.environ.get("FLASK_DEBUG") == "1", port=5000)

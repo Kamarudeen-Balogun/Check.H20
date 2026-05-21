@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Access &#x2014; Water Quality Suite</title>
   <link rel="icon" href="{{ url_for('static', filename='logo.png') }}" type="image/png" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='watercheck-ui.css') }}" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -237,7 +238,7 @@
 
 </head>
 
-<body>
+<body class="wc-auth-shell">
 <div class="grid-bg"></div>
 
 <div class="card">
@@ -259,6 +260,7 @@
     <div style="display:none;" aria-hidden="true">
       <input type="text" name="website" tabindex="-1" autocomplete="off" />
     </div>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
     <div class="form-group">
       <label for="username">Username or Email</label>
       <input type="text" id="username" name="username"
