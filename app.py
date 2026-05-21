@@ -7,6 +7,7 @@ import json
 import hashlib
 import datetime
 import uuid
+import time
 from functools import wraps
 from urllib.parse import urlparse, urljoin
 from flask import (Flask, render_template, request, jsonify,
@@ -32,6 +33,7 @@ if database_url.startswith('postgres://'):
 
 app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config["SESSION_COOKIE_SECURE"] = database_url.startswith("postgres") or os.environ.get("SESSION_COOKIE_SECURE") == "1"
 
 from models import db, User, Parameter, Standard, Record
 from populate_db import WHO_NEW_PARAMS
@@ -44,6 +46,8 @@ with app.app_context():
 
 CSRF_SESSION_KEY = "_csrf_token"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
+RATE_LIMIT_STATE = {}
+RATE_LIMIT_LAST_SWEEP = 0.0
 
 
 def get_csrf_token():
@@ -61,6 +65,38 @@ def is_safe_next_url(target):
         return False
     test_url = urlparse(urljoin(request.host_url, target))
     return test_url.scheme in {"http", "https"} and test_url.netloc == urlparse(request.host_url).netloc
+
+
+def client_ip():
+    forwarded_for = request.headers.get("X-Forwarded-For", "")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    return request.headers.get("X-Real-IP") or request.remote_addr or "unknown"
+
+
+def check_rate_limit(scope, limit, window_seconds):
+    global RATE_LIMIT_LAST_SWEEP
+
+    now = time.time()
+    if now - RATE_LIMIT_LAST_SWEEP > 600:
+        stale_keys = [key for key, (started_at, _) in RATE_LIMIT_STATE.items() if now - started_at > window_seconds * 2]
+        for key in stale_keys:
+            RATE_LIMIT_STATE.pop(key, None)
+        RATE_LIMIT_LAST_SWEEP = now
+
+    key = f"{scope}:{client_ip()}"
+    started_at, count = RATE_LIMIT_STATE.get(key, (now, 0))
+
+    if now - started_at >= window_seconds:
+        RATE_LIMIT_STATE[key] = (now, 1)
+        return False, 0
+
+    if count >= limit:
+        retry_after = max(1, int(window_seconds - (now - started_at)))
+        return True, retry_after
+
+    RATE_LIMIT_STATE[key] = (started_at, count + 1)
+    return False, 0
 
 
 @app.context_processor
@@ -528,6 +564,11 @@ def login():
     prefill = None
 
     if request.method == "POST":
+        limited, retry_after = check_rate_limit("login", 10, 900)
+        if limited:
+            error = f"Too many login attempts. Please try again in {retry_after} seconds."
+            return render_template("login.html", error=error, prefill=prefill, message=request.args.get("message")), 429
+
         honeypot = request.form.get("website", "")
         if honeypot:
             return "Bot detected", 400
@@ -564,6 +605,11 @@ def register():
 
     error = None
     if request.method == "POST":
+        limited, retry_after = check_rate_limit("register", 5, 3600)
+        if limited:
+            error = f"Too many registration attempts. Please try again in {retry_after} seconds."
+            return render_template("register.html", error=error), 429
+
         honeypot = request.form.get("website", "")
         if honeypot:
             return "Bot detected", 400
@@ -607,6 +653,10 @@ def logout():
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
     if request.method == "POST":
+        limited, retry_after = check_rate_limit("forgot-password", 5, 3600)
+        if limited:
+            return render_template("forgot_password.html", error=f"Too many reset requests. Please try again in {retry_after} seconds."), 429
+
         email = request.form.get("email", "").strip()
         user = User.query.filter_by(email=email).first()
         if user:
@@ -634,6 +684,10 @@ def reset_password(token):
         
     error = None
     if request.method == "POST":
+        limited, retry_after = check_rate_limit("reset-password", 10, 900)
+        if limited:
+            return render_template("reset_password.html", error=f"Too many reset attempts. Please try again in {retry_after} seconds.", token=token), 429
+
         new_pw = request.form.get("password", "")
         if len(new_pw) < 6:
             error = "Password must be at least 6 characters."
@@ -660,6 +714,11 @@ def admin_login():
 
     error = None
     if request.method == "POST":
+        limited, retry_after = check_rate_limit("owner-login", 10, 900)
+        if limited:
+            error = f"Too many administrator login attempts. Please try again in {retry_after} seconds."
+            return render_template("admin_login.html", error=error), 429
+
         honeypot = request.form.get("website", "")
         if honeypot:
             return "Bot detected", 400
@@ -738,6 +797,10 @@ def api_analyze():
     Accept a JSON batch of {name, value} pairs.
     Validate, analyse, return structured JSON for the frontend.
     """
+    limited, retry_after = check_rate_limit("api-analyze", 60, 60)
+    if limited:
+        return jsonify({"error": f"Too many analysis requests. Please try again in {retry_after} seconds."}), 429
+
     body = request.get_json(silent=True)
 
     if not body or "batch" not in body:
@@ -783,6 +846,10 @@ def api_analyze():
 @login_required
 def api_report():
     """Generate a PDF from the submitted batch and return it as a download."""
+    limited, retry_after = check_rate_limit("api-report", 20, 60)
+    if limited:
+        return jsonify({"error": f"Too many report requests. Please try again in {retry_after} seconds."}), 429
+
     body = request.get_json(silent=True)
 
     if not body or "batch" not in body:
@@ -903,6 +970,10 @@ def profile_change_password():
     data = request.json
     old_pw = data.get("old_password")
     new_pw = data.get("new_password")
+
+    limited, retry_after = check_rate_limit("profile-change-password", 10, 900)
+    if limited:
+        return jsonify({"error": f"Too many password change attempts. Please try again in {retry_after} seconds."}), 429
     
     user = User.query.filter_by(username=session["username"]).first()
     if not user:
@@ -918,6 +989,10 @@ def profile_change_password():
 @app.route("/api/profile/wipe-history", methods=["POST"])
 @login_required
 def profile_wipe_history():
+    limited, retry_after = check_rate_limit("profile-wipe-history", 10, 900)
+    if limited:
+        return jsonify({"error": f"Too many history wipe attempts. Please try again in {retry_after} seconds."}), 429
+
     username = session["username"]
     Record.query.filter_by(username=username).delete()
     db.session.commit()
@@ -927,6 +1002,10 @@ def profile_wipe_history():
 @app.route("/api/profile/delete-account", methods=["POST"])
 @login_required
 def profile_delete_account():
+    limited, retry_after = check_rate_limit("profile-delete-account", 5, 3600)
+    if limited:
+        return jsonify({"error": f"Too many account delete attempts. Please try again in {retry_after} seconds."}), 429
+
     username = session["username"]
     Record.query.filter_by(username=username).delete()
     user = User.query.filter_by(username=username).first()
@@ -1139,6 +1218,10 @@ def change_password():
     data     = request.get_json(silent=True) or {}
     old_pw   = data.get("old_password", "")
     new_pw   = data.get("new_password", "")
+
+    limited, retry_after = check_rate_limit("owner-change-password", 10, 900)
+    if limited:
+        return jsonify({"error": f"Too many password change attempts. Please try again in {retry_after} seconds."}), 429
 
     if not old_pw or not new_pw:
         return jsonify({"error": "old_password and new_password required."}), 400
