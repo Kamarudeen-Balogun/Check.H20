@@ -181,6 +181,10 @@
 
 <body class="wc-shell">
 
+<form id="logout-form" method="POST" action="/logout" style="display:none;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+</form>
+
 <header class="wc-app-header">
   <h1>
     <img src="{{ url_for('static', filename='logo.png') }}" alt="logo"
@@ -433,6 +437,13 @@
   function csrfHeaders(headers = {}) {
     return { ...headers, 'X-CSRFToken': csrfToken };
   }
+
+  document.addEventListener('click', (event) => {
+    const logoutLink = event.target.closest('a[href="/logout"]');
+    if (!logoutLink) return;
+    event.preventDefault();
+    document.getElementById('logout-form')?.submit();
+  });
 
   // ── State ────────────────────────────────
   let allParams = [];

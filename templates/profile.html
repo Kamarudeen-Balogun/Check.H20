@@ -132,6 +132,10 @@
 
 <body class="wc-shell">
 
+<form id="logout-form" method="POST" action="/logout" style="display:none;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+</form>
+
 <header class="wc-app-header">
   <h1>&#128100; My Profile</h1>
   <div class="header-actions" style="display:flex; align-items:center; gap:10px;">
@@ -208,6 +212,13 @@
   function csrfHeaders(headers = {}) {
     return { ...headers, 'X-CSRFToken': csrfToken };
   }
+
+  document.addEventListener('click', (event) => {
+    const logoutLink = event.target.closest('a[href="/logout"]');
+    if (!logoutLink) return;
+    event.preventDefault();
+    document.getElementById('logout-form')?.submit();
+  });
 
   async function changePassword() {
     const old_pw = document.getElementById('pw-old').value;
