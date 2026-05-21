@@ -42,5 +42,28 @@ docker build -t water-app .
 docker run -p 5000:5000 water-app
 ```
 
+Vercel deployment
+
+1. Create a new Vercel project from this repo.
+2. Set these environment variables in Vercel:
+
+```text
+SECRET_KEY=your-long-random-secret
+DATABASE_URL=your-postgres-or-neon-connection-string
+```
+
+3. Use these project settings:
+
+```text
+Build Command: python -m pip install -r requirements.txt
+Output Directory: .
+```
+
+4. Deploy.
+
+Notes:
+- Vercel’s filesystem is ephemeral, so SQLite is not a good production database there.
+- Use Postgres for persistent users, records, and admin data.
+
 
 
