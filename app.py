@@ -1,6 +1,8 @@
 # app.py
+from pathlib import Path
+
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(dotenv_path=Path(__file__).resolve().with_name(".env"))
 
 import os
 import json
